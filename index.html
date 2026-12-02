@@ -111,6 +111,62 @@
         .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
         .card-head .ch-ic { width: 34px; height: 34px; border-radius: 10px; background: var(--accent-grad); display: flex; align-items: center; justify-content: center; font-size: 17px; box-shadow: 0 4px 12px rgb(var(--glow-rgb) / 0.4); }
         .card-head .ch-title { font-size: 16px; font-weight: 700; }
+        /* screenshot-only settings, greyed out (and inert) while Screenshots is off */
+        .shots-only { transition: opacity 0.2s, filter 0.2s; }
+        body.shots-off .shots-only { opacity: 0.38; filter: grayscale(0.5); }
+        .shots-tag { display: none; margin-left: 6px; font-size: 10px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--muted); }
+        body.shots-off .shots-tag { display: inline; }
+        .shots-note { display: none; font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0 0 12px; }
+        body.shots-off .shots-note { display: block; }
+
+        /* format check */
+        .fc-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin: -4px 0 14px; }
+        .fc-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .fc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--input-bg); border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--text); }
+        .fc-chip small { color: var(--muted); font-weight: 500; }
+        .fc-chip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 0 0 2px; }
+        .fc-chip button:hover { color: #ef4444; }
+        .fc-add { padding: 6px 12px; border-radius: 999px; border: 1.5px dashed var(--accent2); background: none; color: var(--accent2); font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font); }
+        .fc-add:hover { background: rgb(var(--glow-rgb) / 0.12); }
+        .fc-empty { font-size: 12px; color: var(--muted); }
+        .fc-picker { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--input-bg); padding: 10px; }
+        .fc-picker input[type=text] { width: 100%; margin-bottom: 8px; }
+        /* the game list wears the language buttons' look (.lang-grid), so every theme styles it */
+        #fcPickerList { max-height: 260px; overflow-y: auto; padding: 6px 6px 10px; grid-template-columns: repeat(2, 1fr); }
+        #fcPickerList label { justify-content: flex-start; min-width: 0; }
+        #fcPickerList label .fc-gname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #fcPickerList .fc-empty { grid-column: 1 / -1; }
+        .fc-picker-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: var(--muted); }
+        .fc-picker-foot button { padding: 6px 14px; border-radius: 8px; border: 0; background: var(--accent-grad); color: #fff; font-weight: 700; cursor: pointer; font-family: var(--font); }
+        .fc-progress { height: 4px; border-radius: 4px; background: var(--input-bg); overflow: hidden; margin-top: 12px; }
+        .fc-progress > i { display: block; height: 100%; width: 0; background: var(--accent-grad); transition: width 0.3s; }
+        .fc-status { font-size: 12px; color: var(--status); margin-top: 8px; min-height: 16px; }
+        .fc-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .fc-count { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: #fff; }
+        .fc-count.total { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
+        .fc-spacer { flex: 1; }
+        .fc-link { border: 0; background: none; color: var(--accent2); font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 6px; font-family: var(--font); }
+        .fc-link:hover { text-decoration: underline; }
+        .fc-legend { font-size: 11px; color: var(--muted); line-height: 1.6; margin-top: 10px; }
+        .fc-legend b { color: var(--text); }
+        details.fc-game { margin-top: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--input-bg); }
+        details.fc-game > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; font-size: 13px; font-weight: 700; }
+        details.fc-game > summary::-webkit-details-marker { display: none; }
+        details.fc-game > summary::after { content: '▸'; color: var(--muted); margin-left: auto; transition: transform 0.15s; }
+        details.fc-game[open] > summary::after { transform: rotate(90deg); }
+        .fc-minis { display: flex; gap: 4px; flex-wrap: wrap; }
+        .fc-mini { font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 6px; color: #fff; }
+        .fc-mini.pending { background: transparent; color: var(--muted); border: 1px dashed var(--border); }
+        .fc-rows { padding: 0 10px 10px; }
+        .fc-row { display: grid; grid-template-columns: 72px 54px 1fr 64px; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); margin-top: 6px; font-size: 12px; }
+        .fc-mode { font-weight: 700; }
+        .fc-badge { font-weight: 800; font-size: 11px; text-align: center; padding: 3px 0; border-radius: 6px; color: #fff; }
+        .fc-ok { background: #16a34a; } .fc-warn { background: #d97706; } .fc-fail { background: #dc2626; }
+        .fc-info { color: var(--muted); word-break: break-word; }
+        .fc-info b { color: var(--text); font-weight: 600; }
+        .fc-note { color: #d97706; margin-top: 3px; }
+        .fc-err { color: #ef4444; margin-top: 3px; }
+        .fc-shot img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); display: block; }
         .sub-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; display: block; }
 
         .game-row { --game-ctl-h: 50px; display: flex; align-items: stretch; gap: 10px; margin-bottom: 6px; }
@@ -4204,7 +4260,8 @@
     </div>
 
     <div class="card">
-        <label class="title">Languages</label>
+        <label class="title">Languages <span class="shots-tag">· screenshots only</span></label>
+        <div class="shots-only" id="langGroup">
         <div class="actions">
             <button type="button" id="langAllBtn" onclick="selectAll()">Select All</button>
             <button type="button" id="langNoneBtn" onclick="clearAll()">Clear All</button>
@@ -4241,10 +4298,12 @@
             <label><input type="checkbox" class="lang" value="zh">ZH</label>
             <label><input type="checkbox" class="lang" value="zh-hant">ZH-HANT</label>
         </div>
+        </div>
     </div>
 
     <div class="card">
-        <label class="title">Orientation</label>
+        <div class="shots-only" id="orientationGroup">
+        <label class="title">Orientation <span class="shots-tag">· screenshots only</span></label>
         <div class="segmented" id="orientation">
             <div class="seg active" data-mode="landscape" onclick="pickOrientation(this)"><span class="seg-ic">🖥️</span>Landscape</div>
             <div class="seg" data-mode="portrait" onclick="pickOrientation(this)"><span class="seg-ic">📱</span>Portrait</div>
@@ -4279,6 +4338,7 @@
         </div>
 
         <div class="ratio-hint" id="ratioHint"></div>
+        </div>
 
         <hr class="divider" />
 
@@ -4326,6 +4386,24 @@
     <div class="card">
         <label class="title">Options</label>
 
+        <div class="toggle-field on" id="doShotsToggle" onclick="toggleField('doShotsToggle','doShots')">
+            <div class="tf-text"><span class="tf-icon">📸</span><div>Screenshots<div class="tf-desc">Capture the game in the selected languages and sizes</div></div></div>
+            <div class="switch"></div>
+        </div>
+        <input type="checkbox" id="doShots" checked style="display:none;">
+
+        <div style="height:12px"></div>
+
+        <div class="toggle-field" id="doFormatsToggle" onclick="toggleField('doFormatsToggle','doFormats')">
+            <div class="tf-text"><span class="tf-icon">🧪</span><div>Format check<div class="tf-desc">First open the games in AVIF, WebP, LOW and WebP LOW and check they start</div></div></div>
+            <div class="switch"></div>
+        </div>
+        <input type="checkbox" id="doFormats" style="display:none;">
+
+        <hr class="divider" />
+
+        <div class="shots-note">Screenshots are off — only Headless and Workers apply to the format check. The settings for screenshots keep their values for when you turn it back on.</div>
+
         <div class="toggle-field on" id="headlessToggle" onclick="toggleField('headlessToggle','headless')">
             <div class="tf-text"><span class="tf-icon">👁️</span><div>Headless mode<div class="tf-desc">Run in background</div></div></div>
             <div class="switch"></div>
@@ -4333,6 +4411,7 @@
         <input type="checkbox" id="headless" checked style="display:none;">
 
 
+        <div class="shots-only" id="shotOptionsGroup">
         <div style="height:12px"></div>
 
         <div class="toggle-field" id="startScreenToggle" onclick="toggleField('startScreenToggle','screenshotStartScreen')">
@@ -4369,6 +4448,31 @@
         <input id="pagesInput" class="pages-input" type="text" placeholder="e.g. 1,2,5,10 or 3-7">
         <input id="pagesCount" type="hidden" value="10">
         <input type="checkbox" id="enSocExtra" style="display:none;">
+        </div>
+    </div>
+
+    <div class="card" id="formatCard" hidden>
+        <div class="card-head">
+            <span class="ch-ic">🧪</span>
+            <span class="ch-title">Format check</span>
+        </div>
+        <div class="fc-desc">Runs first when you press Start. Opens each game in <b>AVIF</b>, <b>WebP</b> (a browser without AVIF, like iOS&nbsp;≤&nbsp;15), <b>LOW</b> and <b>WebP LOW</b> and checks that it starts, which asset pack it really loads and that nothing fails to load. Uses the workers set above.</div>
+
+        <span class="sub-label">Games to check</span>
+        <div class="fc-chips" id="fcChips"></div>
+        <div class="fc-picker" id="fcPicker" hidden>
+            <input type="text" id="fcPickerSearch" placeholder="🔍 Search game..." oninput="fcRenderPicker()">
+            <div class="lang-grid" id="fcPickerList"></div>
+            <div class="fc-picker-foot">
+                <span id="fcPickerCount"></span>
+                <button type="button" onclick="fcTogglePicker(false)">Done</button>
+            </div>
+        </div>
+
+        <div class="fc-status" id="fcStatus"></div>
+
+        <div id="fcSummary"></div>
+        <div id="fcResults"></div>
     </div>
 
     <button id="startBtn" class="btn" onclick="start()"><span class="btn-label">📸 Start Screenshots</span><span class="lever" aria-hidden="true"></span><span class="advance" aria-hidden="true"></span></button>
@@ -4863,9 +4967,11 @@
         document.getElementById('url').value = '';
         validateForm();
         loadLangsForGame(game);
+        fcRenderChips();
     }
 
     function onUrlInput() {
+        setTimeout(fcRenderChips, 0);
         const url = document.getElementById('url').value.trim();
         if (url) {
             // manual URL takes over - clear dropdown selection
@@ -5747,6 +5853,7 @@
         const on = field.classList.contains('on');
         document.getElementById(inputId).checked = on;
         if (inputId === 'textChecks') syncSubChecks();
+        if (inputId === 'doShots' || inputId === 'doFormats') syncRunKinds();
 
         // Yulia: the row knits a strip of fabric across itself, or rips it back out.
         if (yuliaMotion()) {
@@ -5774,7 +5881,7 @@
     }
 
     function syncLangLabels() {
-        document.querySelectorAll('.lang-grid label').forEach(lab => {
+        document.querySelectorAll('#langGrid label').forEach(lab => {
             const cb = lab.querySelector('input.lang');
             lab.classList.toggle('checked', cb.checked);
         });
@@ -6959,7 +7066,11 @@
         // whether something IS chosen, which needs no URL at all.
         const hasUrl = !!document.getElementById('url').value.trim() || !!selectedGame;
         const count = document.querySelectorAll('input.lang:checked').length;
-        document.getElementById('startBtn').disabled = !hasUrl || count === 0;
+        const shots = document.getElementById('doShots').checked;
+        const formats = document.getElementById('doFormats').checked;
+        const shotsOk = !shots || (hasUrl && count > 0);
+        const formatsOk = !formats || hasUrl || (() => { try { return fcExtra.length > 0; } catch (e) { return false; } })();
+        document.getElementById('startBtn').disabled = !(shots || formats) || !shotsOk || !formatsOk;
     }
 
     // Only the wording and the look change — selectAll, clearAll and refreshLangs
@@ -6983,7 +7094,7 @@
     }
 
     function langLabels() {
-        return Array.from(document.querySelectorAll('.lang-grid label'));
+        return Array.from(document.querySelectorAll('#langGrid label'));
     }
 
     function casinoMotion() {
@@ -7220,7 +7331,18 @@
             return;
         }
 
-        if (!url) {
+        const doShots = shotsEnabled();
+        const doFormats = fcEnabled();
+        const fcGames = doFormats ? fcGameList() : [];
+
+        if (!doShots && !doFormats) {
+            showToast('Turn on Screenshots, Format check or both in Options', 'error', 4000);
+            startBtn.disabled = false;
+            return;
+        }
+
+        // screenshots need the game above; a format check can also run on added games only
+        if (!url && (doShots || !fcGames.length)) {
             showToast('Pick a game or paste a game URL first', 'error', 4000);
             startBtn.disabled = false;
             return;
@@ -7240,31 +7362,283 @@
         const overlapCheck = textChecks && document.getElementById('overlapCheck').checked;
         const ratios = getSelectedRatios();
         const base = { landscape: getBase('landscape'), portrait: getBase('portrait') };
-        const gameName = resolveGameName(url);
+        const gameName = url ? resolveGameName(url) : null;
 
         startBtn.disabled = true;
 
-        if (!url) { setStatus('Please select a game or enter URL', 'err'); showToast('Please select a game or enter URL', 'error'); validateForm(); return; }
-        if (langs.length === 0) { setStatus('Select at least one language', 'err'); showToast('Select at least one language', 'error'); validateForm(); return; }
+        if (doShots && langs.length === 0) { setStatus('Select at least one language', 'err'); showToast('Select at least one language', 'error'); validateForm(); return; }
 
         setStatus('Starting...', 'running');
 
         try {
-            await fetch('/run', {
+            const res = await fetch('/run', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url, langs, mode, pagesCount, pages, headless, workers, separateSessions, enSocExtra, screenshotStartScreen, ratios, base, gameName, textChecks, suspects, overlapCheck })
+                body: JSON.stringify({
+                    url, langs, mode, pagesCount, pages, headless, workers, separateSessions, enSocExtra,
+                    screenshotStartScreen, ratios, base, gameName, textChecks, suspects, overlapCheck,
+                    screenshots: doShots, formatCheck: doFormats, fcGames, email: getEmail()
+                })
             });
+            // the server refuses a second run — say so instead of sitting on "Starting..."
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.ok === false) throw new Error(data.message || `Server said ${res.status}`);
+
             jobRunning = true;
             const presetCount = Object.values(ratios).reduce((n, arr) => n + arr.length, 0);
-            showToast(`Capture started · ${langs.length} lang${langs.length>1?'s':''} · ${presetCount} preset${presetCount>1?'s':''}`, 'info');
+            const parts = [];
+            if (doFormats) {
+                const n = (data.formatGames || fcGames).length;
+                parts.push(`format check · ${n} game${n > 1 ? 's' : ''}`);
+                fcOpen.clear();
+                fcHidden = false;
+                document.getElementById('formatCard').hidden = false;
+                pollFormatCheck(true);
+            }
+            if (doShots) parts.push(`${langs.length} lang${langs.length>1?'s':''} · ${presetCount} preset${presetCount>1?'s':''}`);
+            showToast(`Started · ${parts.join(' → ')}`, 'info');
         } catch (e) {
-            setStatus('Error starting capture', 'err');
+            setStatus(e.message || 'Error starting capture', 'err');
+            showToast(e.message || 'Error starting capture', 'error', 5000);
             startBtn.disabled = false;
             validateForm();
             console.error(e);
         }
     }
+
+    /* ===== FORMAT CHECK ===== */
+    let fcTimer = null;
+    let fcExtra = [];             // games ticked in the picker, on top of the one selected above
+    const fcOpen = new Set();     // games whose result block is expanded — survives re-renders
+    let fcHidden = false;         // whole result list collapsed
+    let fcLast = null;            // last status, so toggles can re-render without a request
+
+    function fcEsc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function fcUrlGame() {
+        const url = document.getElementById('url').value.trim();
+        if (!url) return null;
+        try { return new URL(url).searchParams.get('game') || 'pasted URL'; } catch (e) { return 'pasted URL'; }
+    }
+
+    function fcRenderChips() {
+        const el = document.getElementById('fcChips');
+        if (!el) return;
+        const main = selectedGame || fcUrlGame();
+        const chips = [];
+        if (main) chips.push(`<span class="fc-chip">${fcEsc(main)} <small>· selected above</small></span>`);
+        for (const g of fcExtra.filter(g => g !== selectedGame)) {
+            chips.push(`<span class="fc-chip">${fcEsc(g)}<button type="button" title="Remove" onclick="fcRemove('${fcEsc(g)}')">×</button></span>`);
+        }
+        if (!chips.length) chips.push('<span class="fc-empty">Pick a game above or add some here</span>');
+        chips.push(`<button type="button" class="fc-add" onclick="fcTogglePicker()">＋ Add games</button>`);
+        el.innerHTML = chips.join('');
+        validateForm();
+    }
+
+    function fcTogglePicker(force) {
+        const p = document.getElementById('fcPicker');
+        const show = typeof force === 'boolean' ? force : p.hidden;
+        p.hidden = !show;
+        if (show) {
+            fcRenderPicker();
+            setTimeout(() => document.getElementById('fcPickerSearch').focus(), 30);
+        }
+    }
+
+    function fcRenderPicker() {
+        const f = document.getElementById('fcPickerSearch').value.trim().toLowerCase();
+        const list = (typeof GAMES !== 'undefined' ? GAMES : []).filter(g => g !== selectedGame && g.toLowerCase().includes(f));
+        document.getElementById('fcPickerList').innerHTML = list.length
+            ? list.map(g => {
+                const on = fcExtra.includes(g);
+                return `<label class="${on ? 'checked' : ''}" title="${fcEsc(g)}"><input type="checkbox" ${on ? 'checked' : ''} onchange="this.parentElement.classList.toggle('checked', this.checked); fcToggleGame('${fcEsc(g)}', this.checked)"><span class="fc-gname">${fcEsc(g)}</span></label>`;
+            }).join('')
+            : '<span class="fc-empty">No games found — refresh the list with 🔄 above</span>';
+        document.getElementById('fcPickerCount').textContent = fcExtra.length ? `${fcExtra.length} added` : '';
+    }
+
+    function fcToggleGame(g, on) {
+        fcExtra = on ? [...new Set([...fcExtra, g])] : fcExtra.filter(x => x !== g);
+        document.getElementById('fcPickerCount').textContent = fcExtra.length ? `${fcExtra.length} added` : '';
+        fcRenderChips();
+    }
+
+    function fcRemove(g) {
+        fcExtra = fcExtra.filter(x => x !== g);
+        fcRenderChips();
+        if (!document.getElementById('fcPicker').hidden) fcRenderPicker();
+    }
+
+    function fcGameList() {
+        return [...new Set([...(selectedGame ? [selectedGame] : []), ...fcExtra])];
+    }
+
+    function fcEnabled() { return document.getElementById('doFormats').checked; }
+    function shotsEnabled() { return document.getElementById('doShots').checked; }
+
+    // Options → Screenshots / Format check: show the format card only when it is used
+    function syncRunKinds() {
+        // settings that only screenshots use: greyed out and not clickable or focusable,
+        // values kept as they are
+        const shotsOff = !shotsEnabled();
+        document.body.classList.toggle('shots-off', shotsOff);
+        document.querySelectorAll('.shots-only').forEach(el => { el.inert = shotsOff; });
+
+        const card = document.getElementById('formatCard');
+        if (card) card.hidden = !fcEnabled() && !(fcLast && (fcLast.results || []).length);
+        try {
+            localStorage.setItem('qa-run-kinds', JSON.stringify({ shots: shotsEnabled(), formats: fcEnabled() }));
+        } catch (e) {}
+        validateForm();
+    }
+
+    (function restoreRunKinds() {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem('qa-run-kinds') || 'null'); } catch (e) {}
+        if (!saved) return;
+        const set = (fieldId, inputId, on) => {
+            document.getElementById(inputId).checked = on;
+            document.getElementById(fieldId).classList.toggle('on', on);
+        };
+        set('doShotsToggle', 'doShots', saved.shots !== false);
+        set('doFormatsToggle', 'doFormats', saved.formats === true);
+    })();
+
+    // `announce` — this page started the run, so it says when it is over
+    async function pollFormatCheck(announce) {
+        clearTimeout(fcTimer);
+        let st;
+        try {
+            st = await (await fetch('/format-check/status')).json();
+        } catch (e) {
+            fcTimer = setTimeout(() => pollFormatCheck(announce), 2000);
+            return;
+        }
+        fcLast = st;
+        renderFormatCheck();
+        if (st.running) {
+            fcTimer = setTimeout(() => pollFormatCheck(true), 1000);
+        } else {
+            if (announce && st.finished) {
+                const s = st.summary;
+                const type = !s ? 'info' : s.fail ? 'error' : s.warn ? 'info' : 'success';
+                const text = !s ? st.message
+                    : s.fail ? `Format check: ${s.fail} of ${s.total} failed`
+                    : s.warn ? `Format check: all started, ${s.warn} warning${s.warn > 1 ? 's' : ''}`
+                    : `Format check: all ${s.total} OK`;
+                showToast(text, type, 6000);
+            }
+        }
+    }
+
+    function fcToggleOpen(game, open) {
+        if (open) fcOpen.add(game); else fcOpen.delete(game);
+    }
+
+    function fcSetAll(open) {
+        const games = new Set((fcLast && fcLast.results || []).map(r => r.game));
+        fcOpen.clear();
+        if (open) games.forEach(g => fcOpen.add(g));
+        fcHidden = false;
+        renderFormatCheck();
+    }
+
+    function fcToggleHidden() {
+        fcHidden = !fcHidden;
+        renderFormatCheck();
+    }
+
+    function fcClear() {
+        fetch('/format-check/clear', { method: 'POST' }).catch(() => {});
+        fcLast = null;
+        fcOpen.clear();
+        syncRunKinds();
+        document.getElementById('fcSummary').innerHTML = '';
+        document.getElementById('fcResults').innerHTML = '';
+        document.getElementById('fcStatus').textContent = '';
+    }
+
+    const FC_MODES = ['AVIF', 'WebP', 'LOW', 'WebP LOW'];
+
+    function renderFormatCheck() {
+        const st = fcLast;
+        if (!st) return;
+        const results = st.results || [];
+
+        document.getElementById('fcStatus').textContent = st.running
+            ? `Checking ${st.done}/${st.total || '?'} · ${st.current || '...'}`
+            : '';
+        if (results.length) document.getElementById('formatCard').hidden = false;
+
+        if (!results.length) {
+            document.getElementById('fcSummary').innerHTML = '';
+            document.getElementById('fcResults').innerHTML = '';
+            return;
+        }
+
+        const n = v => results.filter(r => r.verdict === v).length;
+        const anyOpen = fcOpen.size > 0;
+        document.getElementById('fcSummary').innerHTML = `
+            <div class="fc-summary">
+                <span class="fc-count total">${results.length}${st.running ? '/' + st.total : ''} checks</span>
+                <span class="fc-count fc-ok">${n('OK')} OK</span>
+                ${n('WARN') ? `<span class="fc-count fc-warn">${n('WARN')} WARN</span>` : ''}
+                ${n('FAIL') ? `<span class="fc-count fc-fail">${n('FAIL')} FAIL</span>` : ''}
+                <span class="fc-spacer"></span>
+                ${fcHidden ? '' : `<button type="button" class="fc-link" onclick="fcSetAll(${!anyOpen})">${anyOpen ? 'Collapse all' : 'Expand all'}</button>`}
+                <button type="button" class="fc-link" onclick="fcToggleHidden()">${fcHidden ? 'Show results' : 'Hide results'}</button>
+                ${st.running ? '' : '<button type="button" class="fc-link" onclick="fcClear()">Clear</button>'}
+            </div>`;
+
+        if (fcHidden) { document.getElementById('fcResults').innerHTML = ''; return; }
+
+        const byGame = {};
+        for (const r of results) (byGame[r.game] = byGame[r.game] || []).push(r);
+
+        const t = Date.now();
+        document.getElementById('fcResults').innerHTML = Object.entries(byGame).map(([game, rows]) => {
+            const minis = FC_MODES.map(label => {
+                const r = rows.find(x => x.label === label);
+                return r
+                    ? `<span class="fc-mini fc-${r.verdict.toLowerCase()}" title="${fcEsc(label)}: ${r.verdict}">${fcEsc(label)}</span>`
+                    : `<span class="fc-mini pending" title="${fcEsc(label)}: not checked yet">${fcEsc(label)}</span>`;
+            }).join('');
+            return `
+            <details class="fc-game" ${fcOpen.has(game) ? 'open' : ''} ontoggle="fcToggleOpen('${fcEsc(game)}', this.open)">
+                <summary>🎰 ${fcEsc(game)} <span class="fc-minis">${minis}</span></summary>
+                <div class="fc-rows">
+                ${rows.map(r => `
+                    <div class="fc-row">
+                        <div class="fc-mode">${fcEsc(r.label)}</div>
+                        <div class="fc-badge fc-${r.verdict.toLowerCase()}">${fcEsc(r.verdict)}</div>
+                        <div class="fc-info">
+                            ${r.started ? `started in <b>${(r.loadMs / 1000).toFixed(1)}s</b>` : '<b>did not start</b>'}
+                            · pack <b>${fcEsc(r.imagePacks.join(', ') || '—')}</b>
+                            ${r.notes.map(x => `<div class="fc-note">${fcEsc(x)}</div>`).join('')}
+                            ${r.errors.map(e => `<div class="fc-err">${fcEsc(e)}</div>`).join('')}
+                        </div>
+                        <div class="fc-shot">${r.screenshot
+                            ? `<a href="/file/${fcEsc(r.screenshot)}?t=${t}" target="_blank" title="Open screenshot"><img src="/file/${fcEsc(r.screenshot)}?t=${t}" alt=""></a>`
+                            : ''}</div>
+                    </div>`).join('')}
+                </div>
+            </details>`;
+        }).join('') + `
+            <div class="fc-legend">
+                <b>OK</b> — started on the expected pack, nothing failed to load.
+                <b>WARN</b> — started fine, but not on the pack this mode is about (the reason is in the row), so that pack was not really tested.
+                <b>FAIL</b> — did not start, assets failed to load or the “Something went wrong” popup came up.
+            </div>`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        fcRenderChips();
+        syncRunKinds();
+        pollFormatCheck(false);     // a check still running, or the last results, after a reload
+    });
 
     // game name for the screenshot file prefix — picked game, else the url's ?game=
     function resolveGameName(url) {
@@ -7606,6 +7980,15 @@
                 startBtn.disabled = false;
 
                 const cancelled = data.message.startsWith('🛑');
+
+                if (data.formatOnly && !cancelled) {
+                    const s = data.formatSummary;
+                    bar.style.width = '100%';
+                    label.innerText = s ? `Format check · ${s.total} checks` : 'Format check done';
+                    setStatus(data.message.replace(/^[^\w]+\s*/, '') || 'Format check done', s && s.fail ? 'err' : 'done');
+                    validateForm();
+                    return;     // its own toast comes from pollFormatCheck
+                }
 
                 // count real captured files (server clears total on cancel)
                 const realCount = await countScreenshots();

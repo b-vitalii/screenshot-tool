@@ -218,20 +218,103 @@ function filePrefix(gameName) {
 
 const PLATFORM_ERROR_RE = /SERVER_ERROR|INVALID_TOKEN|TOKEN_EXPIRED|SESSION_EXPIRED/i;
 
+// A game whose main bundle failed to load still goes on to InitState and dies on the first
+// missing asset — that is exactly what the WebP check is for, so these lines fail the run at once
+// instead of waiting out the load timeout behind a "Something went wrong" popup.
+const ASSET_ERROR_RE = /does not exist in the loaded resources|could not be loaded as we don't know how to parse it|\[Loader\.load\] Failed to load/i;
+
+// Packs the game actually requested: …/assets/packs/<pack>/file → 720_webp, 720_avif_low, …
+const PACK_RE = /\/assets\/packs\/(\d+(?:_[a-z]+)*)\//i;
+
+// "Force WebP": runs in every frame before the game's own code and makes the browser look like one
+// without AVIF (iOS ≤ 15), so the game picks its WebP pack. Games probe AVIF two ways:
+//   - asset_format_extension (slotscore 7): createImageBitmap(new Blob([avif], {type: 'image/avif'}))
+//   - slotscore 8 core: PIXI.detectAvif → new Image() with a data:image/avif URL
+//     (or fetch(data:image/avif) + createImageBitmap where there is no Image)
+// All three are refused for AVIF only; every other image decodes as usual. window.__qaAvifBlocked
+// counts the refusals, so a run can tell "the probe was blocked" from "the game never probed".
+function forceWebpInit() {
+    if (window.__qaForceWebp) return;
+    window.__qaForceWebp = true;
+    window.__qaAvifBlocked = 0;
+
+    const isAvifUrl = v => typeof v === 'string' && /^data:image\/avif[;,]/i.test(v.trim());
+    // an AVIF header with no image data: any decoder rejects it, so onerror fires as it would
+    const BROKEN_AVIF = 'data:image/avif;base64,AAAAIGZ0eXBhdmlm';
+
+    const bitmap = window.createImageBitmap;
+    if (typeof bitmap === 'function') {
+        window.createImageBitmap = function(source, ...rest) {
+            if (typeof Blob !== 'undefined' && source instanceof Blob && /image\/avif/i.test(source.type)) {
+                window.__qaAvifBlocked++;
+                return Promise.reject(new DOMException('AVIF disabled by QA tool (Force WebP)', 'InvalidStateError'));
+            }
+            return bitmap.call(this, source, ...rest);
+        };
+    }
+
+    const desc = window.HTMLImageElement && Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    if (desc && desc.set) {
+        Object.defineProperty(HTMLImageElement.prototype, 'src', {
+            ...desc,
+            set(v) {
+                if (isAvifUrl(v)) { window.__qaAvifBlocked++; v = BROKEN_AVIF; }
+                return desc.set.call(this, v);
+            },
+        });
+        const setAttribute = Element.prototype.setAttribute;
+        Element.prototype.setAttribute = function(name, value) {
+            if (this instanceof HTMLImageElement && String(name).toLowerCase() === 'src' && isAvifUrl(value)) {
+                window.__qaAvifBlocked++;
+                value = BROKEN_AVIF;
+            }
+            return setAttribute.call(this, name, value);
+        };
+    }
+
+    const fetchFn = window.fetch;
+    if (typeof fetchFn === 'function') {
+        window.fetch = function(input, ...rest) {
+            const url = typeof input === 'string' ? input : (input && input.url);
+            if (isAvifUrl(url)) {
+                window.__qaAvifBlocked++;
+                return Promise.reject(new TypeError('AVIF disabled by QA tool (Force WebP)'));
+            }
+            return fetchFn.call(this, input, ...rest);
+        };
+    }
+}
+
+// game_client_asset_mode=LOW → the `_low` packs. The dev_ flag is how the playground overrides
+// game options; the plain one is what asset_format_extension reads from the runner's URL.
+const ASSET_MODE_PARAMS = ['dev_game_client_asset_mode', 'game_client_asset_mode'];
+
 function watchPlatformErrors(page) {
     // `message` is the one error we act on; `all` is everything the page said,
     // kept because the matched line alone never explains WHY a game was refused
-    const seen = { message: null, all: [] };
+    // `assetError` — the game could not load its own assets (broken pack, see ASSET_ERROR_RE);
+    // `packs` — which asset packs it requested, so a run can say what it actually tested
+    const seen = { message: null, assetError: null, all: [], packs: new Set() };
 
     const note = (where, text) => {
         const line = String(text || '').split('\n')[0].slice(0, 300);
         if (!line) return;
         if (seen.all.length < 25) seen.all.push(`${where}: ${line}`);
         if (!seen.message && PLATFORM_ERROR_RE.test(line)) seen.message = line;
+        if (!seen.assetError && ASSET_ERROR_RE.test(line)) seen.assetError = line;
     };
 
     page.on('pageerror', err => note('pageerror', (err && err.message) || err));
-    page.on('console', msg => { if (msg.type() === 'error') note('console', msg.text()); });
+    page.on('console', msg => {
+        const type = msg.type();
+        if (type === 'error') note('console', msg.text());
+        // PIXI reports a file it cannot parse as a warning, not an error
+        else if (type === 'warning' && ASSET_ERROR_RE.test(msg.text())) note('console', msg.text());
+    });
+    page.on('request', req => {
+        const m = PACK_RE.exec(req.url());
+        if (m) seen.packs.add(m[1]);
+    });
     page.on('requestfailed', req => {
         const f = req.failure();
         note('requestfailed', `${req.url().slice(0, 160)} — ${(f && f.errorText) || 'failed'}`);
@@ -254,6 +337,10 @@ async function waitForGameReady(page, platformError, timeoutMs, status, onWaitin
 
         if (platformError.message) {
             throw new Error(`the platform refused the session — ${platformError.message}`);
+        }
+
+        if (platformError.assetError) {
+            throw new Error(`game assets failed to load — ${platformError.assetError}`);
         }
 
         const ready = await page
@@ -340,6 +427,7 @@ async function runLangOnPage(page, {
         }
     );
     console.log(`${lang} ready in ${(loadedInMs / 1000).toFixed(1)}s`);
+    console.log(`${lang} asset packs: ${[...platformError.packs].sort().join(', ') || 'none seen'}`);
 
     await page.waitForFunction(() => {
         const c = document.querySelector('canvas');
@@ -508,10 +596,14 @@ function chunkArray(arr, chunks) {
     return result;
 }
 
-function buildFinalUrl(url, lang, workerId, separateSessions, clientId) {
+function buildFinalUrl(url, lang, workerId, separateSessions, clientId, assetMode) {
     const u = new URL(url);
 
     u.searchParams.set('lang', lang);
+
+    if (assetMode === 'LOW') {
+        for (const key of ASSET_MODE_PARAMS) u.searchParams.set(key, 'LOW');
+    }
 
     const token = u.searchParams.get('token');
 
@@ -681,6 +773,8 @@ async function runJob(config, status, browsers) {
                                 `✖ ${lang}: attempt ${attempt}/${ATTEMPTS_PER_LANG}`
                                 + `${retryUntagged ? ' (untagged)' : ''} failed — ${e.message}`
                             );
+                            // a broken pack fails the same way every time — no point loading it again
+                            if (/game assets failed to load/.test(e.message)) break;
                         }
                     }
 
@@ -723,4 +817,8 @@ async function runJob(config, status, browsers) {
     return { shots, failures };
 }
 
-module.exports = { runJob, buildPresets };
+module.exports = {
+    runJob, buildPresets,
+    // shared with formatCheck.js
+    watchPlatformErrors, waitForGameReady, buildFinalUrl, forceWebpInit, checkCancel, getClientId,
+};

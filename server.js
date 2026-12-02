@@ -1,6 +1,7 @@
 const { EventEmitter } = require('events');
 const express = require('express');
 const { runJob } = require('./runner');
+const { runFormatCheck } = require('./formatCheck');
 const { analyze } = require('./textAudit');
 const { fetchGamesList, getCachedGames, fetchGameLanguages, getCachedLanguages, buildGameUrl, CANDIDATES } = require('./gamesList');
 const cfSession = require('./cfSession');
@@ -223,6 +224,12 @@ app.post('/games/refresh', async (req, res) => {
 
 // статус
 
+const formatStatus = {
+    running: false, finished: false, cancel: false,
+    current: '', done: 0, total: 0, results: [], summary: null, message: '',
+};
+
+
 app.get('/status', (req, res) => {
 
     console.log({
@@ -237,19 +244,74 @@ app.get('/status', (req, res) => {
         .map(w => `${w.lang}${w.mode ? ' - ' + w.mode : ''}`)
         .join(' | ');
 
+    // during the format phase the main progress bar follows the format check
+    const fc = formatStatus.running ? {
+        message: '⏳ Checking formats...',
+        stage: formatStatus.current,
+        total: formatStatus.total,
+        progress: formatStatus.total ? Math.round(formatStatus.done / formatStatus.total * 100) : 0,
+    } : {};
+
     res.json({
         ...status,
-        stage
+        stage,
+        formatSummary: formatStatus.summary,
+        ...fc
     });
 });
+
+// games for the format check: everything ticked, plus the pasted URL when no game is selected
+function formatCheckGames(body) {
+    const email = String(body.email || '').trim();
+    const games = [];
+    for (const raw of body.fcGames || []) {
+        const name = String(raw || '').trim();
+        if (name && !games.some(g => g.name === name)) games.push({ name, url: buildGameUrl(name, email) });
+    }
+    if (!games.length && body.url) {
+        let name = 'game';
+        try { name = new URL(body.url).searchParams.get('game') || name; } catch (e) {}
+        games.push({ name, url: String(body.url) });
+    }
+    return games;
+}
+
+async function runFormatPhase(games, body) {
+    Object.assign(formatStatus, {
+        running: true, finished: false, cancel: false,
+        current: '', done: 0, total: 0, results: [], summary: null, message: '',
+    });
+    try {
+        await runFormatCheck({ games, headless: body.headless !== false, workers: body.workers }, formatStatus, browsers);
+        const count = v => formatStatus.results.filter(r => r.verdict === v).length;
+        const ok = count('OK'), warn = count('WARN'), fail = count('FAIL');
+        formatStatus.summary = { ok, warn, fail, total: formatStatus.results.length };
+        formatStatus.message = `${fail ? '❌' : warn ? '⚠️' : '✅'} Formats: ${ok} OK · ${warn} WARN · ${fail} FAIL`;
+    } finally {
+        formatStatus.running = false;
+        formatStatus.finished = true;
+        formatStatus.current = '';
+    }
+}
 
 // запуск
 app.post('/run', async (req, res) => {
     if (status.running) {
         return res.status(400).json({
             ok: false,
-            message: 'Job already running'
+            message: 'A run is already in progress'
         });
+    }
+
+    const body = req.body || {};
+    const doShots = body.screenshots !== false;
+    const doFormats = body.formatCheck === true;
+    if (!doShots && !doFormats) {
+        return res.status(400).json({ ok: false, message: 'Turn on screenshots, format check or both' });
+    }
+    const formatGames = doFormats ? formatCheckGames(body) : [];
+    if (doFormats && !formatGames.length) {
+        return res.status(400).json({ ok: false, message: 'No game to check — pick one or add games' });
     }
 
     // const dir = path.join(__dirname, 'screenshots');
@@ -271,12 +333,28 @@ app.post('/run', async (req, res) => {
     status.broken = 0;
     status.suspect = 0;
     status.finished = false;
-    status.message = '⏳ Running screenshots...';
+    status.message = doShots ? '⏳ Running screenshots...' : '⏳ Checking formats...';
+    status.formatOnly = !doShots;
     report = null;
 
-    res.json({ ok: true });
+    res.json({ ok: true, formatGames: formatGames.map(g => g.name) });
 
     try {
+        if (doFormats) {
+            await runFormatPhase(formatGames, body);
+            if (!doShots) {
+                status.progress = 100;
+                status.running = false;
+                status.finished = true;
+                status.message = formatStatus.message;
+                events.emit('run-finished', { ok: true, findings: 0, cancelled: false });
+                return;
+            }
+            status.message = '⏳ Running screenshots...';
+            status.progress = 0;
+            status.total = 0;
+        }
+
         const result = await runJob(req.body, status, browsers);
 
         // text audit — never let a bad analysis fail a good screenshot run
@@ -323,7 +401,8 @@ app.post('/run', async (req, res) => {
         status.message = [
             failed.length ? '⚠️ Done with errors' : '✅ Done',
             findingsPart,
-            failedPart
+            failedPart,
+            doFormats && formatStatus.summary ? formatStatus.message : ''
         ].filter(Boolean).join(' · ');
 
         events.emit('run-finished', { ok: true, findings: status.issues || 0, cancelled: false });
@@ -360,6 +439,7 @@ app.post('/cancel', async (req, res) => {
     }
 
     status.cancel = true;
+    formatStatus.cancel = true;
     status.running = false;
     status.finished = true;
 
@@ -378,6 +458,24 @@ app.post('/cancel', async (req, res) => {
         toClose.map(b => b.close())
     );
 
+    res.json({ ok: true });
+});
+
+// ── format check ────────────────────────────────────────────────────────────
+// Opens each game once per asset pack (AVIF, WebP, LOW, WebP LOW) and reports
+// whether it started and what failed to load. See formatCheck.js. It runs as
+// the first phase of /run (Options → Format check); this is only its state.
+
+
+app.get('/format-check/status', (req, res) => {
+    res.json(formatStatus);
+});
+
+// Clear in the UI — forget the last results, so a reload does not bring them back
+app.post('/format-check/clear', (req, res) => {
+    if (formatStatus.running) return res.status(400).json({ ok: false, message: 'The format check is still running' });
+    Object.assign(formatStatus, { finished: false, current: '', done: 0, total: 0, results: [], summary: null, message: '' });
+    try { fs.rmSync(path.join(__dirname, 'screenshots', 'format-check'), { recursive: true, force: true }); } catch (e) {}
     res.json({ ok: true });
 });
 
