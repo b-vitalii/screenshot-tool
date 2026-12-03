@@ -226,28 +226,40 @@ const ASSET_ERROR_RE = /does not exist in the loaded resources|could not be load
 // Packs the game actually requested: …/assets/packs/<pack>/file → 720_webp, 720_avif_low, …
 const PACK_RE = /\/assets\/packs\/(\d+(?:_[a-z]+)*)\//i;
 
-// "Force WebP": runs in every frame before the game's own code and makes the browser look like one
-// without AVIF (iOS ≤ 15), so the game picks its WebP pack. Games probe AVIF two ways:
-//   - asset_format_extension (slotscore 7): createImageBitmap(new Blob([avif], {type: 'image/avif'}))
-//   - slotscore 8 core: PIXI.detectAvif → new Image() with a data:image/avif URL
-//     (or fetch(data:image/avif) + createImageBitmap where there is no Image)
-// All three are refused for AVIF only; every other image decodes as usual. window.__qaAvifBlocked
-// counts the refusals, so a run can tell "the probe was blocked" from "the game never probed".
-function forceWebpInit() {
-    if (window.__qaForceWebp) return;
-    window.__qaForceWebp = true;
+// Forced image format: runs in every frame before the game's own code and makes the browser look
+// like one that cannot decode AVIF — and, with { webp: true }, WebP either — so the game picks its
+// WebP pack (iOS ≤ 15) or its plain PNG pack (Safari ≤ 13). Games probe support like this:
+//   - AVIF, asset_format_extension (slotscore 7): createImageBitmap(new Blob([avif], {type: 'image/avif'}))
+//   - AVIF / WebP, slotscore 8 core: PIXI.detectAvif / detectWebp → new Image() with a data: URL
+//     (or fetch(data:…) + createImageBitmap where there is no Image)
+//   - WebP, slotscore 7 core: Modernizr's webp test → new Image() with data:image/webp URLs
+// Only these probes are refused: real .webp / .avif files load and decode as usual.
+// window.__qaAvifBlocked / __qaWebpBlocked count the refusals, so a run can tell
+// "the probe was blocked" from "the game never probed".
+function forceFormatInit(opts) {
+    if (window.__qaForceFormat) return;
+    window.__qaForceFormat = true;
+    const blockWebp = !!(opts && opts.webp);
     window.__qaAvifBlocked = 0;
+    window.__qaWebpBlocked = 0;
 
-    const isAvifUrl = v => typeof v === 'string' && /^data:image\/avif[;,]/i.test(v.trim());
-    // an AVIF header with no image data: any decoder rejects it, so onerror fires as it would
-    const BROKEN_AVIF = 'data:image/avif;base64,AAAAIGZ0eXBhdmlm';
+    // a header with no image data: any decoder rejects it, so onerror fires as it would
+    const BROKEN = { avif: 'data:image/avif;base64,AAAAIGZ0eXBhdmlm', webp: 'data:image/webp;base64,UklGRgAAAABXRUJQ' };
+    const probeOf = v => {
+        if (typeof v !== 'string') return null;
+        const m = /^data:image\/(avif|webp)[;,]/i.exec(v.trim());
+        if (!m) return null;
+        const kind = m[1].toLowerCase();
+        return kind === 'avif' || blockWebp ? kind : null;
+    };
+    const count = kind => { if (kind === 'avif') window.__qaAvifBlocked++; else window.__qaWebpBlocked++; };
 
     const bitmap = window.createImageBitmap;
     if (typeof bitmap === 'function') {
         window.createImageBitmap = function(source, ...rest) {
             if (typeof Blob !== 'undefined' && source instanceof Blob && /image\/avif/i.test(source.type)) {
-                window.__qaAvifBlocked++;
-                return Promise.reject(new DOMException('AVIF disabled by QA tool (Force WebP)', 'InvalidStateError'));
+                count('avif');
+                return Promise.reject(new DOMException('AVIF disabled by QA tool', 'InvalidStateError'));
             }
             return bitmap.call(this, source, ...rest);
         };
@@ -258,16 +270,15 @@ function forceWebpInit() {
         Object.defineProperty(HTMLImageElement.prototype, 'src', {
             ...desc,
             set(v) {
-                if (isAvifUrl(v)) { window.__qaAvifBlocked++; v = BROKEN_AVIF; }
+                const kind = probeOf(v);
+                if (kind) { count(kind); v = BROKEN[kind]; }
                 return desc.set.call(this, v);
             },
         });
         const setAttribute = Element.prototype.setAttribute;
         Element.prototype.setAttribute = function(name, value) {
-            if (this instanceof HTMLImageElement && String(name).toLowerCase() === 'src' && isAvifUrl(value)) {
-                window.__qaAvifBlocked++;
-                value = BROKEN_AVIF;
-            }
+            const kind = this instanceof HTMLImageElement && String(name).toLowerCase() === 'src' && probeOf(value);
+            if (kind) { count(kind); value = BROKEN[kind]; }
             return setAttribute.call(this, name, value);
         };
     }
@@ -275,10 +286,10 @@ function forceWebpInit() {
     const fetchFn = window.fetch;
     if (typeof fetchFn === 'function') {
         window.fetch = function(input, ...rest) {
-            const url = typeof input === 'string' ? input : (input && input.url);
-            if (isAvifUrl(url)) {
-                window.__qaAvifBlocked++;
-                return Promise.reject(new TypeError('AVIF disabled by QA tool (Force WebP)'));
+            const kind = probeOf(typeof input === 'string' ? input : (input && input.url));
+            if (kind) {
+                count(kind);
+                return Promise.reject(new TypeError(`${kind.toUpperCase()} disabled by QA tool`));
             }
             return fetchFn.call(this, input, ...rest);
         };
@@ -820,5 +831,5 @@ async function runJob(config, status, browsers) {
 module.exports = {
     runJob, buildPresets,
     // shared with formatCheck.js
-    watchPlatformErrors, waitForGameReady, buildFinalUrl, forceWebpInit, checkCancel, getClientId,
+    watchPlatformErrors, waitForGameReady, buildFinalUrl, forceFormatInit, checkCancel, getClientId,
 };

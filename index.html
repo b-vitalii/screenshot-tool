@@ -136,6 +136,9 @@
         #fcPickerList label { justify-content: flex-start; min-width: 0; }
         #fcPickerList label .fc-gname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         #fcPickerList .fc-empty { grid-column: 1 / -1; }
+        .fc-picker-actions { margin: 0 0 10px; }
+        .fc-picker-foot button.fc-link { background: none; color: var(--accent2); padding: 4px 6px; font-weight: 600; }
+        .fc-chip.more { cursor: pointer; border-style: dashed; }
         .fc-picker-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: var(--muted); }
         .fc-picker-foot button { padding: 6px 14px; border-radius: 8px; border: 0; background: var(--accent-grad); color: #fff; font-weight: 700; cursor: pointer; font-family: var(--font); }
         .fc-progress { height: 4px; border-radius: 4px; background: var(--input-bg); overflow: hidden; margin-top: 12px; }
@@ -4395,7 +4398,7 @@
         <div style="height:12px"></div>
 
         <div class="toggle-field" id="doFormatsToggle" onclick="toggleField('doFormatsToggle','doFormats')">
-            <div class="tf-text"><span class="tf-icon">🧪</span><div>Format check<div class="tf-desc">First open the games in AVIF, WebP, LOW and WebP LOW and check they start</div></div></div>
+            <div class="tf-text"><span class="tf-icon">🧪</span><div>Format check<div class="tf-desc">First open the games in AVIF, WebP, PNG, LOW and WebP LOW and check they start</div></div></div>
             <div class="switch"></div>
         </div>
         <input type="checkbox" id="doFormats" style="display:none;">
@@ -4456,12 +4459,16 @@
             <span class="ch-ic">🧪</span>
             <span class="ch-title">Format check</span>
         </div>
-        <div class="fc-desc">Runs first when you press Start. Opens each game in <b>AVIF</b>, <b>WebP</b> (a browser without AVIF, like iOS&nbsp;≤&nbsp;15), <b>LOW</b> and <b>WebP LOW</b> and checks that it starts, which asset pack it really loads and that nothing fails to load. Uses the workers set above.</div>
+        <div class="fc-desc">Runs first when you press Start. Opens each game in <b>AVIF</b>, <b>WebP</b> (a browser without AVIF, like iOS&nbsp;≤&nbsp;15), <b>PNG</b> (without WebP either, like Safari&nbsp;≤&nbsp;13), <b>LOW</b> and <b>WebP LOW</b> and checks that it starts, which asset pack it really loads and that nothing fails to load. Uses the workers set above.</div>
 
         <span class="sub-label">Games to check</span>
         <div class="fc-chips" id="fcChips"></div>
         <div class="fc-picker" id="fcPicker" hidden>
             <input type="text" id="fcPickerSearch" placeholder="🔍 Search game..." oninput="fcRenderPicker()">
+            <div class="actions fc-picker-actions">
+                <button type="button" id="fcAllBtn" onclick="fcSelectAll()" title="Tick every game in the list (only the ones the search shows, when you search)">Select All</button>
+                <button type="button" id="fcNoneBtn" onclick="fcClearAll()" title="Untick every added game">Clear All</button>
+            </div>
             <div class="lang-grid" id="fcPickerList"></div>
             <div class="fc-picker-foot">
                 <span id="fcPickerCount"></span>
@@ -4637,15 +4644,18 @@
 
     let gamesRefreshing = false;
 
-    async function refreshGames() {
-        if (gamesRefreshing) return;
+    // quiet: the format-check picker asks for it and shows its own progress, so no toasts
+    // except errors. Resolves true when a fresh list from the platform arrived.
+    async function refreshGames(opts = {}) {
+        if (gamesRefreshing) return false;
+        const quiet = !!opts.quiet;
 
         const btn = document.getElementById('gamesRefreshBtn');
 
         gamesRefreshing = true;
         if (btn) { btn.disabled = true; btn.classList.add('loading', 'shuffling'); }
 
-        showToast('Updating games list...', 'info');
+        if (!quiet) showToast('Updating games list...', 'info');
 
         try {
             const res = await fetch('/games/refresh', {
@@ -4658,7 +4668,8 @@
 
             if (data && data.ok && Array.isArray(data.games) && data.games.length) {
                 setGames(data.games);
-                showToast(data.message || `Got ${data.games.length} games`, 'success', 4000);
+                if (!quiet) showToast(data.message || `Got ${data.games.length} games`, 'success', 4000);
+                return true;
             } else {
                 // the list on screen stays exactly as it was
                 showToast((data && data.message) || 'Could not update the games list', 'error', 6000);
@@ -4670,6 +4681,7 @@
             gamesRefreshing = false;
             if (btn) { btn.disabled = false; btn.classList.remove('loading', 'shuffling'); }
         }
+        return false;
     }
 
     /* ===== PLATFORM SESSION ===== */
@@ -7082,6 +7094,11 @@
         const ref = document.getElementById('langRefreshBtn');
         if (all)  all.textContent  = w.all;
         if (none) none.textContent = w.none;
+        // the format-check game picker has the same pair
+        const fcAll = document.getElementById('fcAllBtn');
+        const fcNone = document.getElementById('fcNoneBtn');
+        if (fcAll)  fcAll.textContent  = w.all;
+        if (fcNone) fcNone.textContent = w.none;
         if (ref) {
             const ic = w.ic;
             const word = w.ref;
@@ -7429,8 +7446,15 @@
         const main = selectedGame || fcUrlGame();
         const chips = [];
         if (main) chips.push(`<span class="fc-chip">${fcEsc(main)} <small>· selected above</small></span>`);
-        for (const g of fcExtra.filter(g => g !== selectedGame)) {
+        const extra = fcExtra.filter(g => g !== selectedGame);
+        const FC_CHIPS_MAX = 8;
+        const visible = extra.length > FC_CHIPS_MAX ? extra.slice(0, FC_CHIPS_MAX - 1) : extra;
+        for (const g of visible) {
             chips.push(`<span class="fc-chip">${fcEsc(g)}<button type="button" title="Remove" onclick="fcRemove('${fcEsc(g)}')">×</button></span>`);
+        }
+        if (extra.length > visible.length) {
+            const rest = extra.slice(visible.length);
+            chips.push(`<span class="fc-chip more" title="${fcEsc(rest.join(', '))}" onclick="fcTogglePicker(true)">+${rest.length} more</span>`);
         }
         if (!chips.length) chips.push('<span class="fc-empty">Pick a game above or add some here</span>');
         chips.push(`<button type="button" class="fc-add" onclick="fcTogglePicker()">＋ Add games</button>`);
@@ -7445,25 +7469,78 @@
         if (show) {
             fcRenderPicker();
             setTimeout(() => document.getElementById('fcPickerSearch').focus(), 30);
+            // the stored list can be stale — a game removed from the platform must not be offered
+            if (Date.now() - fcListAt > FC_LIST_TTL) fcRefreshList();
         }
     }
 
-    function fcRenderPicker() {
+    // Fresh games list for the picker. Opening it again within FC_LIST_TTL reuses the list;
+    // "Refresh" in the picker forces it. Ticked games that left the platform are dropped.
+    const FC_LIST_TTL = 5 * 60 * 1000;
+    let fcListAt = 0;
+    let fcListing = false;
+
+    async function fcRefreshList() {
+        if (fcListing) return;
+        fcListing = true;
+        fcRenderPicker();
+        let fresh = false;
+        try {
+            fresh = await refreshGames({ quiet: true });
+        } finally {
+            fcListing = false;
+        }
+        if (fresh) {
+            fcListAt = Date.now();
+            const gone = fcExtra.filter(g => !GAMES.includes(g));
+            if (gone.length) {
+                fcExtra = fcExtra.filter(g => GAMES.includes(g));
+                fcRenderChips();
+                showToast(`Removed from the check — no longer on the platform: ${gone.join(', ')}`, 'info', 6000);
+            }
+        }
+        if (!document.getElementById('fcPicker').hidden) fcRenderPicker(fresh ? null : 'Could not update the list — showing the saved one');
+    }
+
+    // games the picker shows: all of them, or the ones matching the search
+    function fcShownGames() {
         const f = document.getElementById('fcPickerSearch').value.trim().toLowerCase();
-        const list = (typeof GAMES !== 'undefined' ? GAMES : []).filter(g => g !== selectedGame && g.toLowerCase().includes(f));
+        return (typeof GAMES !== 'undefined' ? GAMES : []).filter(g => g !== selectedGame && g.toLowerCase().includes(f));
+    }
+
+    function fcSelectAll() {
+        fcExtra = [...new Set([...fcExtra, ...fcShownGames()])];
+        fcRenderChips();
+        fcRenderPicker();
+    }
+
+    function fcClearAll() {
+        fcExtra = [];
+        fcRenderChips();
+        fcRenderPicker();
+    }
+
+    function fcRenderPicker(note) {
+        const list = fcShownGames();
         document.getElementById('fcPickerList').innerHTML = list.length
             ? list.map(g => {
                 const on = fcExtra.includes(g);
                 return `<label class="${on ? 'checked' : ''}" title="${fcEsc(g)}"><input type="checkbox" ${on ? 'checked' : ''} onchange="this.parentElement.classList.toggle('checked', this.checked); fcToggleGame('${fcEsc(g)}', this.checked)"><span class="fc-gname">${fcEsc(g)}</span></label>`;
             }).join('')
             : '<span class="fc-empty">No games found — refresh the list with 🔄 above</span>';
-        document.getElementById('fcPickerCount').textContent = fcExtra.length ? `${fcExtra.length} added` : '';
+        const count = fcExtra.length ? `${fcExtra.length} added` : '';
+        const state = fcListing
+            ? '⟳ Updating the list from the platform...'
+            : (typeof note === 'string' ? note : count);
+        document.getElementById('fcPickerCount').innerHTML = `${fcEsc(state)}${fcListing ? '' : ' <button type="button" class="fc-link" onclick="fcRefreshList()">🔄 Refresh list</button>'}`;
     }
 
     function fcToggleGame(g, on) {
         fcExtra = on ? [...new Set([...fcExtra, g])] : fcExtra.filter(x => x !== g);
-        document.getElementById('fcPickerCount').textContent = fcExtra.length ? `${fcExtra.length} added` : '';
         fcRenderChips();
+        if (!fcListing) {
+            document.getElementById('fcPickerCount').innerHTML = `${fcExtra.length ? fcExtra.length + ' added' : ''} <button type="button" class="fc-link" onclick="fcRefreshList()">🔄 Refresh list</button>`;
+        }
     }
 
     function fcRemove(g) {
@@ -7561,7 +7638,7 @@
         document.getElementById('fcStatus').textContent = '';
     }
 
-    const FC_MODES = ['AVIF', 'WebP', 'LOW', 'WebP LOW'];
+    const FC_MODES = ['AVIF', 'WebP', 'PNG', 'LOW', 'WebP LOW'];
 
     function renderFormatCheck() {
         const st = fcLast;
@@ -7616,6 +7693,7 @@
                         <div class="fc-badge fc-${r.verdict.toLowerCase()}">${fcEsc(r.verdict)}</div>
                         <div class="fc-info">
                             ${r.started ? `started in <b>${(r.loadMs / 1000).toFixed(1)}s</b>` : '<b>did not start</b>'}
+                            ${r.backgroundMs != null ? ` · all packs loaded in <b>${(r.backgroundMs / 1000).toFixed(1)}s</b>` : ''}
                             · pack <b>${fcEsc(r.imagePacks.join(', ') || '—')}</b>
                             ${r.notes.map(x => `<div class="fc-note">${fcEsc(x)}</div>`).join('')}
                             ${r.errors.map(e => `<div class="fc-err">${fcEsc(e)}</div>`).join('')}
@@ -7628,9 +7706,9 @@
             </details>`;
         }).join('') + `
             <div class="fc-legend">
-                <b>OK</b> — started on the expected pack, nothing failed to load.
-                <b>WARN</b> — started fine, but not on the pack this mode is about (the reason is in the row), so that pack was not really tested.
-                <b>FAIL</b> — did not start, assets failed to load or the “Something went wrong” popup came up.
+                <b>OK</b> — started on the expected pack, every pack and sound loaded in the background, nothing failed and the screen is drawn.
+                <b>WARN</b> — started, but something was not really tested: another pack loaded, the background loading did not finish in 60s, or the screen came out blank (the reason is in the row).
+                <b>FAIL</b> — did not start, a game file is missing (HTTP 404), assets failed to load or the “Something went wrong” popup came up.
             </div>`;
     }
 
