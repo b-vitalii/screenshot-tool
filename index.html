@@ -3741,6 +3741,886 @@
            falls through to the default red and looks like the casino chip */
         body.casino #th-photo { --chip: #4a1f1a; --chip-hi: #93423a; }
         body.casino #th-yulia { --chip: #7d3a24; --chip-hi: #cf7050; }
+
+        /* ========================= ARTEM (souls-like) =========================
+           For the QA who plays souls-likes. Not a monitor with a game on it: the
+           tool IS the game's menu, and the margins are the world behind it -
+           a ruined skyline in fog, broken arches, a campfire with embers rising,
+           and glowing notes other travellers left on the ground. Everything
+           here is original dressing: no game's logo, names or phrasing.
+
+           Two materials again: cold stone and iron for the world, warm fire and
+           old gold for whatever the player acts on. */
+        body.artem {
+            --bg: #0b0b0d; --card: #141317; --card2: #100f12; --input-bg: #0c0b0e;
+            --text: #e9e2d2; --muted: #9a8f7c; --status: #e3a85a;
+            --accent: #c9822f; --accent2: #e3a85a;
+            --accent-grad: linear-gradient(145deg, #e3a85a, #a9601f);
+            --border: #3a3328; --lbl: #c9b27c;
+            --shadow-dark: #060607; --shadow-light: #1e1c20;
+            --glow-rgb: 224 138 60; --glow2-rgb: 227 168 90;
+            --font: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
+            background: #0b0b0d;
+        }
+
+        /* ---------- the world ---------- */
+        #artemLayer, #arHud, #arToast, #arBanner { display: none; }
+        body.artem #artemLayer {
+            display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+        }
+        body.artem .container { position: relative; z-index: 1; }
+
+        #artemLayer > * { position: absolute; }
+        #artemLayer .ar-sky {
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 50% 118%, rgba(150,70,24,0.30) 0%, rgba(90,40,16,0.12) 38%, transparent 64%),
+                radial-gradient(ellipse at 50% -10%, rgba(120,130,160,0.10), transparent 55%),
+                linear-gradient(180deg, #0d0d11 0%, #0b0b0d 55%, #0e0b0a 100%);
+        }
+        #artemLayer .ar-spires { left: 0; right: 0; bottom: 14vh; width: 100%; height: 260px; opacity: 0.95; }
+
+        /* fog in two banks that drift against each other */
+        #artemLayer .ar-fog { left: -20%; width: 140%; height: 46vh; pointer-events: none; }
+        #artemLayer .ar-fog.f1 {
+            bottom: 8vh; opacity: 0.55;
+            background:
+                radial-gradient(ellipse 30% 40% at 20% 60%, rgba(150,155,170,0.10), transparent 70%),
+                radial-gradient(ellipse 34% 38% at 62% 50%, rgba(150,155,170,0.09), transparent 70%),
+                radial-gradient(ellipse 28% 36% at 90% 64%, rgba(150,155,170,0.08), transparent 70%);
+            animation: arFogA 70s linear infinite alternate;
+        }
+        #artemLayer .ar-fog.f2 {
+            bottom: -6vh; opacity: 0.7;
+            background:
+                radial-gradient(ellipse 32% 42% at 30% 60%, rgba(120,120,135,0.12), transparent 70%),
+                radial-gradient(ellipse 30% 40% at 78% 56%, rgba(120,120,135,0.11), transparent 70%);
+            animation: arFogB 55s linear infinite alternate;
+        }
+        @keyframes arFogA { from { transform: translateX(-4%); } to { transform: translateX(6%); } }
+        @keyframes arFogB { from { transform: translateX(5%); } to { transform: translateX(-5%); } }
+
+        #artemLayer .ar-ruins.left  { left: 0;   bottom: 0; }
+        #artemLayer .ar-ruins.right { right: 6px; bottom: 0; }
+
+        /* the campfire, in front of the broken arch */
+        #artemLayer .ar-fire { left: 74px; bottom: 18px; transform: scale(1.25); transform-origin: 50% 100%; }
+        #artemLayer .ar-flame .fl { transform-box: fill-box; transform-origin: 50% 100%; }
+        #artemLayer .ar-flame .a { animation: arFlick 1.9s ease-in-out infinite; }
+        #artemLayer .ar-flame .b { animation: arFlick 1.4s ease-in-out infinite -0.5s; }
+        #artemLayer .ar-flame .c { animation: arFlick 1.1s ease-in-out infinite -0.2s; }
+        @keyframes arFlick {
+            0%, 100% { transform: scale(1, 1) skewX(0deg); }
+            25%      { transform: scale(0.94, 1.08) skewX(-3deg); }
+            50%      { transform: scale(1.04, 0.95) skewX(2deg); }
+            75%      { transform: scale(0.97, 1.05) skewX(-1deg); }
+        }
+        /* Start makes it roar for a moment */
+        #artemLayer .ar-fire.roar .ar-flame { animation: arRoar 1.8s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
+        @keyframes arRoar { 0% { transform: scale(1); } 18% { transform: scale(1.35, 1.6); } 100% { transform: scale(1); } }
+
+        /* the warm light the fire throws, breathing with it */
+        #artemLayer .ar-firelight {
+            left: -260px; bottom: -260px; width: 780px; height: 700px;
+            background: radial-gradient(circle at 50% 50%, rgba(227,138,60,0.20), rgba(227,110,40,0.06) 42%, transparent 66%);
+            animation: arLight 2.6s ease-in-out infinite;
+        }
+        @keyframes arLight { 0%, 100% { opacity: 0.85; } 40% { opacity: 1; } 70% { opacity: 0.9; } }
+
+        /* embers: most rise from the fire, a few drift up from across the ground */
+        #artemLayer .ar-embers { inset: 0; }
+        #artemLayer .ar-embers i {
+            position: absolute; bottom: 60px; width: 3px; height: 3px; border-radius: 50%;
+            background: #ffb15a; box-shadow: 0 0 6px 2px rgba(255,150,60,0.7);
+            opacity: 0; animation: arEmber 8s linear infinite;
+        }
+        #artemLayer .ar-embers i:nth-child(1) { left: 96px; animation-duration: 7.2s; animation-delay: 0s; --dx: -25px; }
+        #artemLayer .ar-embers i:nth-child(2) { left: 118px; animation-duration: 6.1s; animation-delay: -1.3s; --dx: 32px; }
+        #artemLayer .ar-embers i:nth-child(3) { left: 140px; animation-duration: 8.0s; animation-delay: -2.6s; --dx: -39px; }
+        #artemLayer .ar-embers i:nth-child(4) { left: 104px; animation-duration: 6.6s; animation-delay: -3.9s; --dx: 46px; }
+        #artemLayer .ar-embers i:nth-child(5) { left: 132px; animation-duration: 7.4s; animation-delay: -5.1s; --dx: -23px; }
+        #artemLayer .ar-embers i:nth-child(6) { left: 88px; animation-duration: 8.6s; animation-delay: -0.7s; --dx: 30px; }
+        #artemLayer .ar-embers i:nth-child(7) { left: 150px; animation-duration: 6.9s; animation-delay: -2.0s; --dx: -37px; }
+        #artemLayer .ar-embers i:nth-child(8) { left: 124px; animation-duration: 7.8s; animation-delay: -4.4s; --dx: 44px; }
+        #artemLayer .ar-embers i:nth-child(9) { left: 110px; animation-duration: 6.3s; animation-delay: -6.0s; --dx: -21px; }
+        #artemLayer .ar-embers i:nth-child(10) { left: 146px; animation-duration: 8.2s; animation-delay: -3.2s; --dx: 28px; }
+        #artemLayer .ar-embers i:nth-child(11) { left: 380px; animation-duration: 11.0s; animation-delay: -1.0s; --dx: -35px; }
+        #artemLayer .ar-embers i:nth-child(12) { left: 620px; animation-duration: 12.5s; animation-delay: -5.0s; --dx: 42px; }
+        #artemLayer .ar-embers i:nth-child(13) { left: 900px; animation-duration: 10.8s; animation-delay: -7.5s; --dx: -19px; }
+        #artemLayer .ar-embers i:nth-child(14) { left: 1180px; animation-duration: 12.0s; animation-delay: -2.5s; --dx: 26px; }
+        #artemLayer .ar-embers i:nth-child(15) { left: 1400px; animation-duration: 11.4s; animation-delay: -8.5s; --dx: -33px; }
+        #artemLayer .ar-embers i:nth-child(16) { left: 260px; animation-duration: 12.8s; animation-delay: -4.0s; --dx: 40px; }
+        @keyframes arEmber {
+            0%   { transform: translate(0, 0) scale(1); opacity: 0; }
+            8%   { opacity: 1; }
+            60%  { opacity: 0.85; }
+            100% { transform: translate(var(--dx, 20px), -78vh) scale(0.3); opacity: 0; }
+        }
+
+        /* notes left on the ground by other players, glowing and fading */
+        #artemLayer .ar-msg {
+            font-family: var(--font); font-style: italic; font-size: 13px; letter-spacing: 0.6px;
+            color: #f0b46a; text-shadow: 0 0 8px rgba(240,150,60,0.75), 0 0 18px rgba(240,120,40,0.35);
+            opacity: 0; max-width: 220px; animation: arMsg 26s ease-in-out infinite;
+        }
+        #artemLayer .ar-msg.m1 { left: 34px;  top: 37%; }
+        #artemLayer .ar-msg.m2 { right: 40px; top: 30%; animation-delay: -6.5s; }
+        #artemLayer .ar-msg.m3 { right: 46px; top: 66%; animation-delay: -13s; }
+        #artemLayer .ar-msg.m4 { left: 40px;  top: 27%; animation-delay: -19.5s; }
+        @keyframes arMsg { 0%, 62%, 100% { opacity: 0; } 70%, 92% { opacity: 0.9; } }
+
+        #artemLayer .ar-vignette {
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 42%, transparent 38%, rgba(0,0,0,0.45) 76%, rgba(0,0,0,0.78) 100%);
+        }
+        @media (max-width: 1240px) {
+            #artemLayer .ar-ruins, #artemLayer .ar-fire, #artemLayer .ar-msg { display: none; }
+        }
+
+        /* ---------- HUD over the page ---------- */
+        body.artem #arHud {
+            display: flex; align-items: center; gap: 8px; position: fixed; right: 22px; bottom: 20px; z-index: 60;
+            padding: 7px 14px 7px 11px; font-family: var(--font); font-size: 17px; letter-spacing: 1px;
+            color: #f2dca8; background: linear-gradient(180deg, rgba(20,18,22,0.92), rgba(10,9,11,0.94));
+            border: 1px solid #4a3d2a; box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+        }
+        body.artem #arHud.gain span { animation: arGain 0.6s ease-out; }
+        @keyframes arGain { 0% { color: #fff6dc; text-shadow: 0 0 14px #ffcf7a; transform: scale(1.25); } 100% { transform: none; } }
+        body.artem #arHud span { display: inline-block; min-width: 18px; text-align: right; }
+
+        body.artem #arToast {
+            display: flex; flex-direction: column; gap: 2px; position: fixed; left: 24px; bottom: 170px; z-index: 60;
+            min-width: 210px; padding: 10px 18px 11px; pointer-events: none; opacity: 0;
+            font-family: var(--font); color: #eadfc6;
+            background: linear-gradient(90deg, rgba(10,9,11,0.94), rgba(10,9,11,0.7) 80%, transparent);
+            border-left: 2px solid #c9822f;
+        }
+        body.artem #arToast small { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: #c9b27c; }
+        body.artem #arToast b { font-weight: 600; font-size: 15px; letter-spacing: 0.5px; }
+        body.artem #arToast.show { animation: arToast 2.3s ease-out; }
+        @keyframes arToast {
+            0%   { opacity: 0; transform: translateX(-14px); }
+            14%  { opacity: 1; transform: none; }
+            78%  { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* the end of a run: one slow banner across the screen */
+        body.artem #arBanner {
+            display: flex; align-items: center; justify-content: center; position: fixed; inset: 0; z-index: 9998;
+            pointer-events: none; opacity: 0;
+        }
+        body.artem #arBanner span {
+            width: 100%; padding: 34px 0; text-align: center;
+            font-family: var(--font); font-size: 46px; font-weight: 400; letter-spacing: 12px; text-transform: uppercase;
+            color: #e8c98a; text-shadow: 0 0 24px rgba(227,168,90,0.55);
+            background: linear-gradient(180deg, transparent, rgba(0,0,0,0.82) 22%, rgba(0,0,0,0.82) 78%, transparent);
+        }
+        body.artem #arBanner.fail span { color: #c23a2a; text-shadow: 0 0 24px rgba(194,58,42,0.6); }
+        body.artem #arBanner.show { animation: arBanner 4.3s ease-in-out; }
+        @keyframes arBanner {
+            0%   { opacity: 0; }
+            22%  { opacity: 1; }
+            74%  { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        body.artem #arBanner.show span { animation: arBannerText 4.3s ease-out; }
+        @keyframes arBannerText { 0% { letter-spacing: 4px; } 100% { letter-spacing: 14px; } }
+
+        /* Start: the screen comes up out of the dark as the fire catches */
+        .ar-ignite {
+            position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+            background: radial-gradient(ellipse at 12% 100%, rgba(255,150,60,0.55), rgba(40,14,4,0.9) 34%, #000 70%);
+            animation: arIgnite 1.6s ease-out forwards;
+        }
+        @keyframes arIgnite { 0% { opacity: 1; } 30% { opacity: 0.92; } 100% { opacity: 0; } }
+
+        /* ---------- the menu ---------- */
+        body.artem .theme-switch { gap: 24px; }
+        body.artem .theme-switch button {
+            position: relative; background: none; border: 0; box-shadow: none; padding: 8px 4px; border-radius: 0;
+            color: #8a8070; font-family: var(--font); font-size: 12px; letter-spacing: 2.4px; text-transform: uppercase;
+        }
+        body.artem .theme-switch .chip-face { display: none; }
+        body.artem .theme-switch .chip-name { margin-left: 0; }
+        body.artem .theme-switch button:hover { color: #e9e2d2; text-shadow: 0 0 10px rgba(227,168,90,0.4); }
+        body.artem .theme-switch button.active {
+            color: #f0d79e; background: linear-gradient(90deg, transparent, rgba(227,168,90,0.7), transparent) no-repeat 50% 100% / 100% 1px;
+            text-shadow: 0 0 14px rgba(227,168,90,0.55);
+        }
+        /* the cursor of a game menu: a small diamond either side of the choice */
+        body.artem .theme-switch button.active::before,
+        body.artem .theme-switch button.active::after {
+            content: '\25C6'; position: absolute; top: 50%; margin-top: -6px; font-size: 8px; color: #c9822f;
+        }
+        body.artem .theme-switch button.active::before { left: -10px; }
+        body.artem .theme-switch button.active::after  { right: -10px; }
+
+        body.artem h1 {
+            background: none; color: #ecdfc2; -webkit-text-fill-color: #ecdfc2;
+            font-family: var(--font); font-weight: 600; letter-spacing: 2px;
+            text-shadow: 0 0 18px rgba(227,168,90,0.25);
+        }
+        body.artem h1 .ver { -webkit-text-fill-color: var(--muted); }
+        body.artem .app-sub { font-style: italic; color: #9a8f7c; letter-spacing: 0.5px; }
+        body.artem .icon-badge {
+            border-radius: 50%; background: radial-gradient(circle at 50% 70%, #2a1a10, #0c0a0b 72%);
+            border: 1px solid #5a4630; box-shadow: 0 0 20px rgba(227,138,60,0.35);
+        }
+
+        /* panels are menu windows: dark glass, a thin old-gold rule, filigree corners */
+        body.artem .card {
+            position: relative; border-radius: 2px; border: 1px solid #3a3328;
+            background: linear-gradient(180deg, rgba(22,20,24,0.92), rgba(11,10,13,0.94));
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.6), inset 0 0 0 4px rgba(201,178,124,0.05), 0 18px 40px rgba(0,0,0,0.65);
+        }
+        body.artem .card::before, body.artem .card::after {
+            content: ''; position: absolute; width: 22px; height: 22px; pointer-events: none;
+            border: 1px solid rgba(201,178,124,0.5);
+        }
+        body.artem .card::before { top: 6px; left: 6px; border-right: 0; border-bottom: 0; }
+        body.artem .card::after  { bottom: 6px; right: 6px; border-left: 0; border-top: 0; }
+        body.artem label.title { font-family: var(--font); letter-spacing: 3px; color: #c9b27c; font-weight: 600; }
+        body.artem .card-head .ch-ic {
+            border-radius: 50%; background: radial-gradient(circle at 50% 65%, #2a1a10, #0c0a0b 74%);
+            border: 1px solid #5a4630; box-shadow: 0 0 12px rgba(227,138,60,0.28);
+        }
+        body.artem .card-head .ch-ic, body.artem .bg-ic, body.artem .email-ic { filter: grayscale(0.4) sepia(0.5); }
+
+        body.artem input[type=text], body.artem input[type=email], body.artem .game-trigger, body.artem .dd-trigger {
+            border-radius: 2px; border: 1px solid #2e2922; background: #0c0b0e;
+            box-shadow: inset 0 2px 7px rgba(0,0,0,0.65);
+        }
+        body.artem .game-trigger::after, body.artem .dd-trigger::after { color: #c9822f; }
+        body.artem .game-menu, body.artem .dd-menu {
+            border-radius: 2px; background: #111014; border: 1px solid #4a3d2a; box-shadow: 0 18px 42px rgba(0,0,0,0.75);
+        }
+        body.artem .game-opt, body.artem .dd-opt { border-radius: 0; color: #d8ccb2; }
+        body.artem .game-opt:hover, body.artem .dd-opt:hover {
+            background: linear-gradient(90deg, rgba(227,168,90,0.16), transparent); color: #fff3d6;
+        }
+        body.artem .game-opt.sel, body.artem .dd-opt.sel {
+            background: linear-gradient(90deg, rgba(227,138,60,0.28), transparent); color: #f6e2b0;
+            box-shadow: inset 2px 0 0 #c9822f;
+        }
+        body.artem .btn-games { border-radius: 2px; background: #121115; border: 1px solid #3a3328; box-shadow: none; }
+
+        /* languages: inventory slots, the chosen ones equipped */
+        body.artem .lang-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+        body.artem .lang-grid label {
+            position: relative; min-height: 52px; border-radius: 2px; color: #9a8f7c;
+            font-family: var(--font); letter-spacing: 1.6px;
+            background: radial-gradient(circle at 50% 40%, #1b191d, #0d0c0f 75%);
+            border: 1px solid #2e2922;
+            box-shadow: inset 0 0 0 2px #0a090b, inset 0 0 0 3px rgba(201,178,124,0.10);
+        }
+        body.artem .lang-grid label:hover { color: #e9e2d2; border-color: #6b5a3e; transform: none; }
+        body.artem .lang-grid label.checked {
+            color: #f6dfa8; border-color: #c9822f;
+            background: radial-gradient(circle at 50% 45%, rgba(227,168,90,0.26), #15110d 72%);
+            box-shadow: inset 0 0 0 2px #0a090b, inset 0 0 16px rgba(227,138,60,0.35), 0 0 14px rgba(227,138,60,0.22);
+        }
+        body.artem .lang-grid label.checked::after {
+            content: '\25C6'; position: absolute; top: 4px; right: 6px; font-size: 7px; color: #e3a85a;
+        }
+
+        /* the verbs are plain menu plaques */
+        body.artem .actions button, body.artem .btn-row .btn-sm {
+            border-radius: 2px; border: 1px solid #3a3328; box-shadow: none;
+            background: linear-gradient(180deg, #19171b, #0f0e11); color: #d6c8aa;
+            font-family: var(--font); letter-spacing: 1.4px;
+        }
+        body.artem .actions button:hover, body.artem .btn-row .btn-sm:hover {
+            border-color: #8a6a3a; color: #f6e2b0; transform: none;
+            box-shadow: inset 0 0 14px rgba(227,138,60,0.16);
+        }
+
+        /* orientation: menu tabs */
+        body.artem .segmented { background: none; box-shadow: none; padding: 0; gap: 4px; border-radius: 0; border-bottom: 1px solid #2e2922; }
+        body.artem .seg {
+            border-radius: 0; color: #8a8070; font-family: var(--font); letter-spacing: 2px; text-transform: uppercase; font-size: 12px;
+        }
+        body.artem .seg.active {
+            color: #f2dca8; background: linear-gradient(180deg, transparent, rgba(227,168,90,0.12));
+            box-shadow: inset 0 -2px 0 #c9822f, 0 8px 14px -10px rgba(227,138,60,0.8);
+        }
+        body.artem .seg .seg-ic { filter: grayscale(1) sepia(0.6) brightness(0.9); }
+        body.artem .ratio-grid .ratio-opt { border-radius: 2px; border-color: #2e2922; background: #0f0e11; font-family: var(--font); }
+        body.artem .ratio-grid .ratio-opt:hover { border-color: #6b5a3e; transform: none; }
+        body.artem .ratio-grid .ratio-opt.checked {
+            background: radial-gradient(circle at 50% 45%, rgba(227,168,90,0.24), #15110d 75%);
+            color: #f6dfa8; border-color: #c9822f;
+        }
+
+        /* options: rings - dull iron when off, worn and glowing when on */
+        body.artem .toggle-field { border-radius: 2px; background: #0d0c0f; border: 1px solid #241f1a; box-shadow: none; }
+        body.artem .toggle-field.on {
+            border-color: #6b4a26; background: linear-gradient(90deg, rgba(227,138,60,0.10), #0d0c0f 62%);
+        }
+        body.artem .tf-icon { filter: grayscale(1) sepia(0.55) brightness(0.95); }
+        body.artem .switch, body.artem .toggle-field.on .switch {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: radial-gradient(circle, #050405 0 40%, #1a1714 42% 100%);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.85), 0 0 0 1px #2e2922;
+        }
+        body.artem .switch::after {
+            left: 7px; top: 7px; width: 24px; height: 24px; border-radius: 50%; box-shadow: none;
+            background: radial-gradient(circle, transparent 0 44%, #5d5852 46% 70%, #2b2826 72% 100%);
+            opacity: 0.7; transform: scale(0.82);
+            transition: transform 0.36s cubic-bezier(0.34,1.6,0.5,1), opacity 0.3s, filter 0.3s;
+        }
+        body.artem .toggle-field.on .switch::after {
+            left: 7px; opacity: 1; transform: none;
+            background: radial-gradient(circle, transparent 0 44%, #f3d58e 46% 58%, #b07a2e 60% 70%, transparent 72%);
+            filter: drop-shadow(0 0 6px rgba(240,190,110,0.85));
+        }
+
+        /* workers: summon signs on the ground - one sign per helper */
+        body.artem #workersDD .dd-trigger, body.artem #workersDD .dd-menu { display: none; }
+        body.artem #workersDD .ky-cord {
+            display: flex; align-items: center; gap: 20px; position: relative;
+            padding: 14px 20px; border-radius: 2px; background: #0d0c0f; border: 1px solid #2e2922;
+        }
+        body.artem #workersDD .ky-wire { display: none; }
+        body.artem #workersDD .ky-cord i {
+            position: relative; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; border: none;
+            background: radial-gradient(circle, transparent 0 58%, rgba(201,178,124,0.22) 60% 64%, transparent 66%);
+            transition: transform 0.18s, filter 0.2s;
+        }
+        body.artem #workersDD .ky-cord i::after {
+            content: ''; position: absolute; inset: 4px; border-radius: 50%;
+            background: repeating-conic-gradient(from 0deg, rgba(201,178,124,0.18) 0 8deg, transparent 8deg 30deg);
+            -webkit-mask: radial-gradient(circle, transparent 0 60%, #000 62% 80%, transparent 82%);
+                    mask: radial-gradient(circle, transparent 0 60%, #000 62% 80%, transparent 82%);
+        }
+        body.artem #workersDD .ky-cord i:hover { transform: scale(1.08); }
+        body.artem #workersDD[data-val="1"] .ky-cord i:nth-of-type(-n+1),
+        body.artem #workersDD[data-val="2"] .ky-cord i:nth-of-type(-n+2),
+        body.artem #workersDD[data-val="3"] .ky-cord i:nth-of-type(-n+3),
+        body.artem #workersDD[data-val="4"] .ky-cord i:nth-of-type(-n+4) {
+            background:
+                radial-gradient(circle, #fff1c8 0 9%, rgba(255,210,130,0.8) 13% 20%, transparent 26%),
+                radial-gradient(circle, transparent 0 58%, #f0cf86 60% 65%, transparent 67%);
+            filter: drop-shadow(0 0 7px rgba(240,190,110,0.8));
+        }
+        body.artem #workersDD[data-val="1"] .ky-cord i:nth-of-type(-n+1)::after,
+        body.artem #workersDD[data-val="2"] .ky-cord i:nth-of-type(-n+2)::after,
+        body.artem #workersDD[data-val="3"] .ky-cord i:nth-of-type(-n+3)::after,
+        body.artem #workersDD[data-val="4"] .ky-cord i:nth-of-type(-n+4)::after {
+            background: repeating-conic-gradient(from 0deg, rgba(246,214,150,0.95) 0 8deg, transparent 8deg 30deg);
+            animation: arSigil 14s linear infinite;
+        }
+        @keyframes arSigil { to { transform: rotate(360deg); } }
+        /* a sign that was just placed flares up out of the ground */
+        body.artem #workersDD .ky-cord i.threading { animation: arSummon 0.6s ease-out; }
+        @keyframes arSummon {
+            0%   { transform: scale(0.3); filter: brightness(3) drop-shadow(0 0 14px #ffd98a); }
+            60%  { transform: scale(1.12); }
+            100% { transform: none; }
+        }
+        body.artem #workersDD .ky-cord-label {
+            margin-left: auto; font-family: var(--font); font-size: 14px; letter-spacing: 1px; color: #e3c88e;
+        }
+
+        /* progress: a health bar with a diamond cap at each end */
+        body.artem .progress-wrap {
+            height: 22px; border-radius: 0; overflow: visible; position: relative;
+            background: #0a090b; border: 1px solid #4a3d2a; box-shadow: inset 0 0 0 1px #000;
+        }
+        body.artem .progress-wrap::before, body.artem .progress-wrap::after {
+            content: ''; position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; z-index: 3;
+            background: #0a090b; border: 1px solid #c9b27c; transform: rotate(45deg);
+        }
+        body.artem .progress-wrap::before { left: -6px; }
+        body.artem .progress-wrap::after  { right: -6px; }
+        body.artem .progress-track-glow, body.artem .chip-tray { display: none; }
+        body.artem #progressBar {
+            border-radius: 0; background: linear-gradient(180deg, #d0452f, #8e1d1d 60%, #6a1414);
+            box-shadow: 0 0 12px rgba(194,58,42,0.45);
+        }
+        body.artem #progressBar::after { display: none; }
+        body.artem .progress-label {
+            font-family: var(--font); font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+            color: #efe2c4; text-shadow: 0 1px 3px #000;
+        }
+
+        /* Start: a heavy plaque with fire behind the letters */
+        body.artem #startBtn {
+            border-radius: 2px; font-family: var(--font); letter-spacing: 4px; text-transform: uppercase; font-weight: 600;
+            color: #f2dca8; text-shadow: 0 0 10px rgba(227,168,90,0.5);
+            background: linear-gradient(180deg, #2a2118, #15110d); border: 1px solid #8a6a3a;
+            box-shadow: inset 0 0 0 1px #000, inset 0 0 24px rgba(227,138,60,0.18), 0 10px 24px rgba(0,0,0,0.6);
+        }
+        body.artem #startBtn:hover:not(:disabled) {
+            transform: none; border-color: #e3a85a;
+            box-shadow: inset 0 0 0 1px #000, inset 0 0 30px rgba(227,138,60,0.34), 0 10px 28px rgba(0,0,0,0.6);
+        }
+        body.artem .lever, body.artem .advance { display: none; }
+        body.artem #cancelBtn {
+            border-radius: 2px; font-family: var(--font); letter-spacing: 3px; text-transform: uppercase; animation: none;
+            background: linear-gradient(180deg, #3a1210, #1c0807); border: 1px solid #7a2a20; color: #f0c9b8;
+            box-shadow: inset 0 0 18px rgba(194,58,42,0.25);
+        }
+
+        /* gallery: item cards */
+        body.artem .gallery-item { border-radius: 2px; border: 1px solid #3a3328; background: #111014; }
+        body.artem .gallery-item:hover { border-color: #c9822f; }
+        body.artem .lang-chip, body.artem .view-tab { border-radius: 2px; font-family: var(--font); }
+        body.artem .modal-info, body.artem .modal-btn { border-radius: 2px; font-family: var(--font); letter-spacing: 1px; }
+
+        body.artem ::-webkit-scrollbar { width: 11px; height: 11px; }
+        body.artem ::-webkit-scrollbar-track { background: #0b0b0d; }
+        body.artem ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #8a6a3a, #4a3d2a); border: 3px solid #0b0b0d; border-radius: 2px;
+        }
+
+        /* the app's own notices speak the same language as the menu */
+        body.artem .toast {
+            border-radius: 2px; font-family: var(--font); letter-spacing: 0.5px; color: #efe2c4;
+            background: linear-gradient(180deg, #19161a, #0e0c0f); border: 1px solid #4a3d2a;
+            box-shadow: 0 14px 36px rgba(0,0,0,0.7);
+        }
+        body.artem .toast.success { border-color: #8a6a3a; box-shadow: 0 14px 36px rgba(0,0,0,0.7), inset 3px 0 0 #e3a85a; }
+        body.artem .toast.error   { border-color: #7a2a20; box-shadow: 0 14px 36px rgba(0,0,0,0.7), inset 3px 0 0 #c23a2a; }
+        body.artem .toast.info    { box-shadow: 0 14px 36px rgba(0,0,0,0.7), inset 3px 0 0 #9a8f7c; }
+        body.artem .toast .toast-ic { background: rgba(227,168,90,0.12); color: #e3a85a; border-radius: 50%; }
+        body.artem .toast::after { background: rgba(227,168,90,0.45); height: 1px; }
+        body.artem #status { font-family: var(--font); letter-spacing: 0.5px; border-radius: 2px; color: #d6c8aa; }
+        body.artem #status .st-dot { background: #9a8f7c; box-shadow: 0 0 6px #9a8f7c; }
+        body.artem #status.running { color: #f0c98a; }
+        body.artem #status.running .st-dot { background: #e38a3c; box-shadow: 0 0 10px #e38a3c; animation: arLight 1.2s ease-in-out infinite; }
+        body.artem #status.done { color: #f2dca8; }
+        body.artem #status.done .st-dot { background: #f3d58e; box-shadow: 0 0 10px #f3d58e; }
+        body.artem #status.err { color: #e07a6a; }
+
+        /* other themes need a face for this chip */
+        body.casino #th-artem { --chip: #2a1d14; --chip-hi: #8a5a2a; }
+        body.yulia  #th-artem { --btn: #3a2f28; --btn-hi: #7a5a3a; }
+
+        @media (prefers-reduced-motion: reduce) {
+            #artemLayer *, body.artem #arHud span, body.artem #arToast, body.artem #arBanner,
+            body.artem #arBanner span, .ar-ignite, body.artem #workersDD .ky-cord i,
+            body.artem #workersDD .ky-cord i::after { animation: none !important; }
+        }
+
+        /* ---------- Artem, second pass: more world, more craft ---------- */
+        /* a veiled moon low over the right-hand ruins */
+        #artemLayer .ar-moon {
+            right: 70px; top: 80px; width: 96px; height: 96px; border-radius: 50%;
+            background: radial-gradient(circle at 42% 40%, #d9d4c6 0%, #a8a396 55%, #7b776d 100%);
+            box-shadow: 0 0 40px 10px rgba(200,200,190,0.10), 0 0 120px 40px rgba(200,200,190,0.05);
+            opacity: 0.55;
+        }
+        /* its shadowed side, and a band of cloud drifting across it */
+        #artemLayer .ar-moon::before {
+            content: ''; position: absolute; inset: 0; border-radius: 50%;
+            background: radial-gradient(circle at 70% 46%, transparent 40%, rgba(11,11,13,0.85) 64%);
+        }
+        #artemLayer .ar-moon i {
+            position: absolute; left: -70px; top: 44px; width: 240px; height: 22px; border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(20,20,26,0.95), transparent 70%);
+            animation: arCloud 40s ease-in-out infinite alternate;
+        }
+        @keyframes arCloud { from { transform: translateX(-30px); } to { transform: translateX(30px) translateY(10px); } }
+
+        /* crows cross the sky now and then */
+        #artemLayer .ar-crow { left: 0; top: 0; opacity: 0; animation: arCrowFly 46s linear infinite; }
+        #artemLayer .ar-crow svg { animation: arFlap 0.5s ease-in-out infinite; transform-origin: 50% 50%; }
+        #artemLayer .ar-crow.c1 { --y: 120px; --y2: 70px; animation-delay: -4s; }
+        #artemLayer .ar-crow.c2 { --y: 150px; --y2: 96px; animation-delay: -5.2s; animation-duration: 50s; }
+        #artemLayer .ar-crow.c2 svg { animation-duration: 0.42s; }
+        #artemLayer .ar-crow.c3 { --y: 60px; --y2: 30px; animation-delay: -27s; animation-duration: 60s; }
+        #artemLayer .ar-crow.c3 svg { animation-duration: 0.36s; }
+        @keyframes arCrowFly {
+            0%   { transform: translate(-60px, var(--y)); opacity: 0; }
+            1%   { opacity: 1; }
+            34%  { transform: translate(calc(100vw + 60px), var(--y2)); opacity: 1; }
+            35%, 100% { transform: translate(calc(100vw + 60px), var(--y2)); opacity: 0; }
+        }
+        @keyframes arFlap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-0.55); } }
+
+        /* a gibbet cage hangs on a chain in the upper left, turning slowly */
+        #artemLayer .ar-cage { left: 196px; top: -6px; transform-origin: 45px 0; animation: arCage 11s ease-in-out infinite; }
+        #artemLayer .ar-cage svg { display: block; }
+        @keyframes arCage { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+        /* and a crow sits on it, now and then looking the other way */
+        #artemLayer .ar-perch { position: absolute; left: 30px; top: 130px; animation: arLook 13s steps(1) infinite; }
+        @keyframes arLook { 0%, 100% { transform: none; } 38% { transform: scaleX(-1); } 46% { transform: none; } 71% { transform: scaleX(-1); } 80% { transform: none; } }
+
+        /* the tower's banner, rotted to ribbons, stirs in the wind */
+        #artemLayer .ar-flag { transform-box: fill-box; transform-origin: 50% 0; animation: arFlag 7s ease-in-out infinite; }
+        @keyframes arFlag { 0%, 100% { transform: skewX(0deg) scaleX(1); } 35% { transform: skewX(-4deg) scaleX(0.94); } 70% { transform: skewX(2.5deg); } }
+
+        /* someone resting by the fire, lit from one side */
+        #artemLayer .ar-rest { left: 6px; bottom: 20px; transform-origin: 50% 100%; animation: arBreathe 5.5s ease-in-out infinite; }
+        #artemLayer .ar-rest .rim { animation: arRim 2.6s ease-in-out infinite; }
+        @keyframes arBreathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.015); } }
+        @keyframes arRim { 0%, 100% { opacity: 0.45; } 40% { opacity: 0.85; } 70% { opacity: 0.6; } }
+
+        /* a shrine of candles at the foot of the tower, the right-hand light */
+        #artemLayer .ar-candles { right: 118px; bottom: 6px; }
+        #artemLayer .ar-candles::before {
+            content: ''; position: absolute; left: -110px; right: -110px; bottom: -40px; height: 220px; z-index: -1;
+            background: radial-gradient(ellipse at 50% 80%, rgba(240,170,90,0.16), transparent 62%);
+            animation: arLight 3.1s ease-in-out infinite -1s;
+        }
+        #artemLayer .ar-candles .cf path { fill: #ffcf7a; transform-box: fill-box; transform-origin: 50% 100%; filter: drop-shadow(0 0 4px rgba(255,180,90,0.9)); animation: arFlick 1.3s ease-in-out infinite; }
+        #artemLayer .ar-candles .cf path:nth-child(2n) { animation-duration: 1.7s; animation-delay: -0.4s; }
+        #artemLayer .ar-candles .cf path:nth-child(3n) { animation-duration: 1.1s; animation-delay: -0.8s; }
+
+        /* a pale traveller from another world walks a few steps and is gone */
+        #artemLayer .ar-phantom {
+            right: 270px; bottom: 26px; opacity: 0;
+            filter: drop-shadow(0 0 6px rgba(190,210,255,0.9)) drop-shadow(0 0 18px rgba(150,180,255,0.5));
+            animation: arPhantom 34s ease-in-out infinite -8s;
+        }
+        @keyframes arPhantom {
+            0%, 58%, 100% { opacity: 0; transform: translateX(0); }
+            64%  { opacity: 0.85; }
+            84%  { opacity: 0.75; }
+            92%  { opacity: 0; transform: translateX(-70px); }
+        }
+
+        /* ash falling the other way from the embers */
+        #artemLayer .ar-ash { inset: 0; }
+        #artemLayer .ar-ash i {
+            position: absolute; top: -10px; width: 3px; height: 2px; border-radius: 1px;
+            background: rgba(180,176,168,0.45); opacity: 0;
+            animation: arAsh 20s linear infinite;
+        }
+        #artemLayer .ar-ash i:nth-child(1) { left: 4%; animation-duration: 19s; animation-delay: 0s; }
+        #artemLayer .ar-ash i:nth-child(2) { left: 12%; animation-duration: 23s; animation-delay: -6s; }
+        #artemLayer .ar-ash i:nth-child(3) { left: 21%; animation-duration: 17s; animation-delay: -11s; }
+        #artemLayer .ar-ash i:nth-child(4) { left: 30%; animation-duration: 25s; animation-delay: -3s; }
+        #artemLayer .ar-ash i:nth-child(5) { left: 38%; animation-duration: 21s; animation-delay: -15s; }
+        #artemLayer .ar-ash i:nth-child(6) { left: 47%; animation-duration: 18s; animation-delay: -8s; }
+        #artemLayer .ar-ash i:nth-child(7) { left: 56%; animation-duration: 24s; animation-delay: -1s; }
+        #artemLayer .ar-ash i:nth-child(8) { left: 63%; animation-duration: 20s; animation-delay: -13s; }
+        #artemLayer .ar-ash i:nth-child(9) { left: 71%; animation-duration: 22s; animation-delay: -5s; }
+        #artemLayer .ar-ash i:nth-child(10) { left: 79%; animation-duration: 17s; animation-delay: -17s; }
+        #artemLayer .ar-ash i:nth-child(11) { left: 86%; animation-duration: 26s; animation-delay: -9s; }
+        #artemLayer .ar-ash i:nth-child(12) { left: 92%; animation-duration: 19s; animation-delay: -2s; }
+        #artemLayer .ar-ash i:nth-child(13) { left: 97%; animation-duration: 23s; animation-delay: -12s; }
+        #artemLayer .ar-ash i:nth-child(14) { left: 8%; animation-duration: 21s; animation-delay: -19s; }
+        @keyframes arAsh {
+            0%   { transform: translate(0, 0) rotate(0); opacity: 0; }
+            10%  { opacity: 0.8; }
+            50%  { transform: translate(40px, 50vh) rotate(200deg); }
+            90%  { opacity: 0.5; }
+            100% { transform: translate(-10px, 102vh) rotate(420deg); opacity: 0; }
+        }
+        @media (max-width: 1240px) {
+            #artemLayer .ar-cage, #artemLayer .ar-rest, #artemLayer .ar-candles, #artemLayer .ar-phantom, #artemLayer .ar-moon { display: none; }
+        }
+
+        /* --- the menu, finer: carved corners, a crest on every window, a stone grain --- */
+        body.artem .card {
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cg transform='' fill='none' stroke='rgba(201,178,124,0.6)' stroke-width='1'%3E%3Cpath d='M3 36V10Q3 3 10 3H36'/%3E%3Cpath d='M8 30V14Q8 8 14 8H30' stroke-opacity='0.55'/%3E%3Cpath d='M14 14l4 4-4 4-4-4z' fill='rgba(201,178,124,0.6)' stroke='none'/%3E%3Cpath d='M3 22q6-2 6-8M22 3q-2 6-8 6' stroke-opacity='0.7'/%3E%3C/g%3E%3C/svg%3E") no-repeat 5px 5px, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cg transform='translate(38 0) scale(-1 1)' fill='none' stroke='rgba(201,178,124,0.6)' stroke-width='1'%3E%3Cpath d='M3 36V10Q3 3 10 3H36'/%3E%3Cpath d='M8 30V14Q8 8 14 8H30' stroke-opacity='0.55'/%3E%3Cpath d='M14 14l4 4-4 4-4-4z' fill='rgba(201,178,124,0.6)' stroke='none'/%3E%3Cpath d='M3 22q6-2 6-8M22 3q-2 6-8 6' stroke-opacity='0.7'/%3E%3C/g%3E%3C/svg%3E") no-repeat calc(100% - 5px) 5px,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cg transform='translate(0 38) scale(1 -1)' fill='none' stroke='rgba(201,178,124,0.6)' stroke-width='1'%3E%3Cpath d='M3 36V10Q3 3 10 3H36'/%3E%3Cpath d='M8 30V14Q8 8 14 8H30' stroke-opacity='0.55'/%3E%3Cpath d='M14 14l4 4-4 4-4-4z' fill='rgba(201,178,124,0.6)' stroke='none'/%3E%3Cpath d='M3 22q6-2 6-8M22 3q-2 6-8 6' stroke-opacity='0.7'/%3E%3C/g%3E%3C/svg%3E") no-repeat 5px calc(100% - 5px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cg transform='translate(38 38) scale(-1 -1)' fill='none' stroke='rgba(201,178,124,0.6)' stroke-width='1'%3E%3Cpath d='M3 36V10Q3 3 10 3H36'/%3E%3Cpath d='M8 30V14Q8 8 14 8H30' stroke-opacity='0.55'/%3E%3Cpath d='M14 14l4 4-4 4-4-4z' fill='rgba(201,178,124,0.6)' stroke='none'/%3E%3Cpath d='M3 22q6-2 6-8M22 3q-2 6-8 6' stroke-opacity='0.7'/%3E%3C/g%3E%3C/svg%3E") no-repeat calc(100% - 5px) calc(100% - 5px),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='420'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='0.35' stroke-width='1'%3E%3Cpath d='M0 60 L40 72 L62 64 L95 90 L130 86'/%3E%3Cpath d='M600 300 L560 310 L548 334 L510 340'/%3E%3Cpath d='M300 420 L310 396 L296 380 L304 350'/%3E%3C/g%3E%3Cg fill='none' stroke='%23c9b27c' stroke-opacity='0.05'%3E%3Cpath d='M0 61 L40 73 L62 65 L95 91'/%3E%3Cpath d='M600 301 L560 311 L548 335'/%3E%3C/g%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8  0 0 0 0 0.75  0 0 0 0 0.65  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+                linear-gradient(180deg, rgba(22,20,24,0.94), rgba(11,10,13,0.95));
+        }
+        body.artem .card::before {
+            width: 220px; height: 14px; border: 0; left: 50%; right: auto; top: -7px; margin-left: -110px;
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14' viewBox='0 0 40 14'%3E%3Cpath d='M20 1l6 6-6 6-6-6z' fill='%230b0b0d' stroke='%23c9b27c'/%3E%3Cpath d='M20 4.5l2.5 2.5-2.5 2.5-2.5-2.5z' fill='%23e3a85a'/%3E%3Cpath d='M6 7l3-3 3 3-3 3z M28 7l3-3 3 3-3 3z' fill='%23c9b27c' fill-opacity='0.8'/%3E%3C/svg%3E") no-repeat 50% 50% / 40px 14px,
+                linear-gradient(90deg, transparent, rgba(201,178,124,0.75) 40%, transparent 40%, transparent 60%, rgba(201,178,124,0.75) 60%, transparent) no-repeat 0 50% / 100% 1px;
+        }
+        body.artem .card::after { display: none; }
+
+        /* section titles trail an engraved rule */
+        body.artem label.title { display: flex; align-items: center; gap: 10px; }
+        body.artem label.title::after { content: ''; flex: 1; min-width: 40px; height: 10px; opacity: 0.85; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10' viewBox='0 0 60 10'%3E%3Cpath d='M4 1l4 4-4 4-4-4z' fill='%23e3a85a'/%3E%3Cpath d='M12 5q22 -5 44 0' fill='none' stroke='%23c9b27c' stroke-opacity='0.6'/%3E%3C/svg%3E") no-repeat 0 50% / 60px 10px, linear-gradient(90deg, rgba(201,178,124,0.6), transparent) no-repeat 12px 50% / calc(100% - 12px) 1px; }
+        body.artem .card-head label.title::after { display: none; }
+
+        /* under the title, an engraved line with a diamond, like a game's title card */
+        body.artem .app-sub::after {
+            content: ''; display: block; width: 260px; height: 10px; margin-top: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10' viewBox='0 0 60 10'%3E%3Cpath d='M4 1l4 4-4 4-4-4z' fill='%23e3a85a'/%3E%3Cpath d='M12 5q22 -5 44 0' fill='none' stroke='%23c9b27c' stroke-opacity='0.6'/%3E%3C/svg%3E") no-repeat 0 50% / 60px 10px, linear-gradient(90deg, rgba(201,178,124,0.6), transparent) no-repeat 12px 50% / calc(100% - 12px) 1px;
+        }
+
+        /* the plaques get notched ends */
+        body.artem .actions button, body.artem .btn-row .btn-sm, body.artem #cancelBtn, body.artem #startBtn { position: relative; overflow: visible; }
+        body.artem .actions button::before, body.artem .actions button::after,
+        body.artem .btn-row .btn-sm::before, body.artem .btn-row .btn-sm::after,
+        body.artem #cancelBtn::before, body.artem #cancelBtn::after,
+        body.artem #startBtn::before, body.artem #startBtn::after {
+            content: ''; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -4.5px; z-index: 2;
+            background: #0b0b0d; border: 1px solid #8a6a3a; transform: rotate(45deg); pointer-events: none;
+        }
+        body.artem .actions button::before, body.artem .btn-row .btn-sm::before, body.artem #cancelBtn::before, body.artem #startBtn::before { left: -5px; }
+        body.artem .actions button::after,  body.artem .btn-row .btn-sm::after,  body.artem #cancelBtn::after,  body.artem #startBtn::after  { right: -5px; left: auto; }
+        body.artem #cancelBtn::before, body.artem #cancelBtn::after { border-color: #7a2a20; }
+        body.artem #startBtn::before, body.artem #startBtn::after { width: 9px; height: 9px; margin-top: -5.5px; border-color: #e3a85a; background: #2a2118; }
+        body.artem .actions button:hover::before, body.artem .actions button:hover::after,
+        body.artem .btn-row .btn-sm:hover::before, body.artem .btn-row .btn-sm:hover::after { background: #e3a85a; border-color: #e3a85a; }
+        body.artem .actions button { padding-left: 22px; padding-right: 22px; }
+        body.artem .actions { gap: 18px; padding-left: 5px; }
+        body.artem .btn-row { column-gap: 18px; }
+        body.artem .ratio-custom button {
+            border-radius: 2px; border: 1px solid #6b5a3e; background: linear-gradient(180deg, #2a2118, #15110d);
+            color: #f2dca8; font-family: var(--font); letter-spacing: 1px; box-shadow: none;
+        }
+        body.artem .ratio-custom input { border-radius: 2px; border: 1px solid #2e2922; background: #0c0b0e; }
+        /* the start plaque: flames either side of the word, breathing when it can be pressed */
+        body.artem #startBtn .btn-label::before, body.artem #startBtn .btn-label::after {
+            content: ''; display: inline-block; width: 10px; height: 14px; margin: 0 14px; vertical-align: -1px;
+            background: radial-gradient(ellipse at 50% 80%, #ffd27a 0 22%, #ef8a2f 40%, transparent 72%);
+            clip-path: path('M5 0 C7 4 10 6 10 9.5 C10 12.5 7.8 14 5 14 C2.2 14 0 12.5 0 9.5 C0 6 3 4 5 0 Z');
+        }
+        body.artem #startBtn:not(:disabled) { animation: arPlaque 3.2s ease-in-out infinite; }
+        body.artem #startBtn:not(:disabled) .btn-label::before, body.artem #startBtn:not(:disabled) .btn-label::after { animation: arFlick 1.2s ease-in-out infinite; transform-origin: 50% 100%; }
+        body.artem #startBtn:disabled .btn-label::before, body.artem #startBtn:disabled .btn-label::after { filter: grayscale(1) brightness(0.5); }
+        @keyframes arPlaque {
+            0%, 100% { box-shadow: inset 0 0 0 1px #000, inset 0 0 24px rgba(227,138,60,0.18), 0 10px 24px rgba(0,0,0,0.6); }
+            50%      { box-shadow: inset 0 0 0 1px #000, inset 0 0 38px rgba(227,138,60,0.34), 0 10px 24px rgba(0,0,0,0.6); }
+        }
+
+        /* hovering a slot passes a glint over it, the way a menu highlights an item */
+        body.artem .lang-grid label { overflow: hidden; }
+        body.artem .lang-grid label::before {
+            content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+            background: linear-gradient(100deg, transparent, rgba(255,230,180,0.16), transparent);
+            transform: skewX(-18deg); opacity: 0;
+        }
+        body.artem .lang-grid label:hover::before { animation: arGlint 0.7s ease-out; }
+        @keyframes arGlint { 0% { left: -60%; opacity: 1; } 100% { left: 130%; opacity: 1; } }
+
+        /* option rows: a thin gold rule grows under the lit ones */
+        body.artem .toggle-field:not(.tf-sub) { position: relative; }
+        body.artem .toggle-field.on:not(.tf-sub)::after {
+            content: ''; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 1px; pointer-events: none;
+            background: linear-gradient(90deg, transparent, rgba(227,168,90,0.75), transparent);
+        }
+
+        /* the session line: a rune stone - lit while the session holds, cold ember when not */
+        body.artem .sess-bar, body.artem .sess-bar.ok, body.artem .sess-bar.warn {
+            position: relative; border-radius: 2px; padding: 12px 16px 12px 44px;
+            font-family: var(--font); font-size: 13px; font-weight: 400; letter-spacing: 0.6px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8  0 0 0 0 0.75  0 0 0 0 0.65  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(90deg, #17141a, #0e0d10);
+            border: 1px solid #3a3328; color: #d6c8aa;
+            box-shadow: inset 0 0 0 1px #000, 0 10px 24px rgba(0,0,0,0.5);
+        }
+        body.artem .sess-bar #sessText { color: inherit; }
+        body.artem .sess-bar .sess-dot {
+            position: absolute; left: 16px; top: 50%; width: 14px; height: 18px; margin-top: -10px; border-radius: 0;
+            background: radial-gradient(ellipse at 50% 80%, #fff1c8 0 18%, #ef8a2f 42%, transparent 72%);
+            clip-path: path('M7 0 C10 6 14 8 14 12.5 C14 16 11 18 7 18 C3 18 0 16 0 12.5 C0 8 4 6 7 0 Z');
+            box-shadow: none; animation: arFlick 1.4s ease-in-out infinite; transform-origin: 50% 100%;
+        }
+        body.artem .sess-bar.ok { border-color: #6b5a3e; color: #f0dcaa; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8  0 0 0 0 0.75  0 0 0 0 0.65  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(90deg, rgba(227,138,60,0.16), #0e0d10 55%); }
+        body.artem .sess-bar.warn { border-color: #5a2a20; color: #e8b9a6; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8  0 0 0 0 0.75  0 0 0 0 0.65  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(90deg, rgba(150,40,30,0.20), #0e0d10 55%); }
+        body.artem .sess-bar.warn .sess-dot { background: radial-gradient(ellipse at 50% 80%, #e0603a 0 20%, #8a2a1a 48%, transparent 74%); animation: arLight 2.4s ease-in-out infinite; }
+        body.artem .sess-bar button {
+            border-radius: 2px; border: 1px solid #8a6a3a; padding: 7px 18px;
+            font-family: var(--font); font-size: 11.5px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+            color: #f2dca8; background: linear-gradient(180deg, #2a2118, #15110d);
+            box-shadow: inset 0 0 14px rgba(227,138,60,0.18);
+        }
+        body.artem .sess-bar button:hover:not(:disabled) { border-color: #e3a85a; color: #fff3d6; box-shadow: inset 0 0 20px rgba(227,138,60,0.34); }
+        body.artem .sess-bar.warn button { border-color: #b0602a; animation: arPlaque 3.2s ease-in-out infinite; }
+
+        @media (prefers-reduced-motion: reduce) {
+            body.artem #startBtn, body.artem #startBtn .btn-label::before, body.artem #startBtn .btn-label::after,
+            body.artem .sess-bar .sess-dot, body.artem .sess-bar button { animation: none !important; }
+        }
+
+        /* --- Yuliia's session line: a knitted band with a sewn-on label --- */
+        body.yulia .sess-bar, body.yulia .sess-bar.ok, body.yulia .sess-bar.warn {
+            position: relative; border-radius: 12px; padding: 12px 16px 12px 18px; font-weight: 700;
+            background-color: #3a2f36; background-image: var(--stitch); background-size: 19px 14px;
+            border: 1px solid #56464f; color: #f1e4d6;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,235,225,0.08);
+        }
+        /* a running stitch around the inside, in the state's colour */
+        body.yulia .sess-bar::before {
+            content: ''; position: absolute; inset: 5px; border-radius: 8px; pointer-events: none;
+            border: 1.5px dashed rgba(224,164,88,0.55);
+        }
+        body.yulia .sess-bar.ok::before   { border-color: rgba(168,190,140,0.6); }
+        body.yulia .sess-bar.warn::before { border-color: rgba(207,112,80,0.7); }
+        body.yulia .sess-bar #sessText { color: inherit; position: relative; }
+        /* the dot is a little ball of yarn */
+        body.yulia .sess-bar .sess-dot {
+            position: relative; width: 14px; height: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+            background:
+                repeating-linear-gradient(35deg, rgba(255,255,255,0.22) 0 1.5px, transparent 1.5px 3.5px),
+                radial-gradient(circle at 35% 35%, #c6d6a8, #8aa16a 70%);
+            animation: none;
+        }
+        body.yulia .sess-bar.warn .sess-dot {
+            background:
+                repeating-linear-gradient(35deg, rgba(255,255,255,0.22) 0 1.5px, transparent 1.5px 3.5px),
+                radial-gradient(circle at 35% 35%, #f0a080, #cf7050 70%);
+            animation: kySway 1.6s ease-in-out infinite;
+        }
+        body.yulia .sess-bar.ok { color: #e6edd6; }
+        body.yulia .sess-bar.warn { color: #f6d2c0; }
+        /* and the button is a care label stitched on */
+        body.yulia .sess-bar button {
+            position: relative; border-radius: 4px; border: 1.5px dashed #6b5660; background: #e9ddd0; color: #5e4a44;
+            text-transform: uppercase; letter-spacing: 1.1px; font-size: 10.5px; font-weight: 800; padding: 7px 14px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+        }
+        body.yulia .sess-bar button:hover:not(:disabled) { color: #3d2f2a; border-color: #b55a3d; background: #f3e9dd; transform: translateY(-1px); }
+
+        /* Sasha's session dot follows her red too */
+        body.photo .sess-bar.ok .sess-dot { background: #e2564a; box-shadow: 0 0 8px #e2564a; }
+
+        /* ---------- Artem, third pass: items, rings, a boss, a fog gate ---------- */
+        #arLore, #arBoss { display: none; }
+
+        /* the item description under the inventory */
+        body.artem #arLore {
+            display: block; position: relative; margin-top: 14px; min-height: 76px; padding: 12px 16px 12px 18px;
+            border: 1px solid #2e2922; border-radius: 2px;
+            background: linear-gradient(90deg, rgba(227,138,60,0.07), rgba(12,11,14,0.9) 45%);
+            box-shadow: inset 2px 0 0 #6b5a3e;
+        }
+        body.artem #arLore .al-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 5px; }
+        body.artem #arLore .al-name { font-family: var(--font); font-size: 15px; font-weight: 600; letter-spacing: 1px; color: #f0d79e; }
+        body.artem #arLore .al-state {
+            margin-left: auto; font-family: var(--font); font-size: 10px; letter-spacing: 2.4px; text-transform: uppercase; color: #8a8070;
+        }
+        body.artem #arLore .al-state.on { color: #e3a85a; }
+        body.artem #arLore .al-state.on::before { content: '\25C6  '; font-size: 8px; }
+        body.artem #arLore .al-text { margin: 0; font-family: var(--font); font-style: italic; font-size: 13px; line-height: 1.5; color: #b8ab92; }
+        body.artem #arLore.reading { box-shadow: inset 2px 0 0 #e3a85a; }
+        body.artem #arLore.reading .al-text { animation: arLoreIn 0.35s ease-out; }
+        @keyframes arLoreIn { from { opacity: 0.2; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
+        /* equipping: the slot flares and settles; taking it off: it goes cold and sheds ash */
+        body.artem .lang-grid label.ar-equip { animation: arEquip 0.7s ease-out; }
+        @keyframes arEquip {
+            0%   { transform: scale(0.94); box-shadow: inset 0 0 0 2px #fff3d6, 0 0 0 rgba(255,200,120,0); }
+            30%  { transform: scale(1.06); box-shadow: inset 0 0 0 2px #ffd98a, 0 0 26px rgba(255,190,110,0.85); }
+            100% { transform: none; }
+        }
+        body.artem .lang-grid label.ar-equip::before {
+            left: -20%; width: 140%; opacity: 1; transform: none;
+            background: radial-gradient(circle at 50% 50%, rgba(255,225,160,0.55), transparent 62%);
+            animation: arFlare 0.7s ease-out forwards;
+        }
+        @keyframes arFlare { 0% { opacity: 1; transform: scale(0.3); } 100% { opacity: 0; transform: scale(1.3); } }
+        body.artem .lang-grid label.ar-equip::after { animation: arPop 0.5s 0.15s cubic-bezier(0.34,1.8,0.5,1) both; }
+        @keyframes arPop { from { transform: scale(0) rotate(-90deg); } to { transform: none; } }
+
+        body.artem .lang-grid label.ar-unequip { animation: arUnequip 0.65s ease-out; }
+        @keyframes arUnequip {
+            0%   { filter: brightness(1.6) saturate(0); }
+            40%  { filter: brightness(0.6) saturate(0); transform: translateY(1px); }
+            100% { filter: none; transform: none; }
+        }
+        body.artem .lang-grid label.ar-unequip::before {
+            left: 0; width: 100%; opacity: 1; transform: none;
+            background:
+                radial-gradient(circle, rgba(190,185,175,0.8) 0 1px, transparent 1.6px) 10% 0 / 9px 11px,
+                radial-gradient(circle, rgba(150,145,135,0.7) 0 1px, transparent 1.6px) 60% 4px / 13px 9px;
+            animation: arAshFall 0.65s ease-in forwards;
+        }
+        @keyframes arAshFall { 0% { opacity: 0.9; transform: translateY(-8px); } 100% { opacity: 0; transform: translateY(16px); } }
+
+        /* Examine: a pale light passes over the whole inventory */
+        body.artem .lang-grid { position: relative; }
+        body.artem .lang-grid.ar-examine::after {
+            content: ''; position: absolute; top: -4px; bottom: -4px; left: 0; width: 22%; pointer-events: none; z-index: 3;
+            background: linear-gradient(90deg, transparent, rgba(220,225,240,0.14) 45%, rgba(255,240,210,0.22) 50%, rgba(220,225,240,0.14) 55%, transparent);
+            animation: arExamine 1.3s ease-in-out forwards;
+        }
+        @keyframes arExamine { 0% { transform: translateX(-100%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(460%); opacity: 0; } }
+
+        /* rings: an engraved band of runes turns slowly around every ring that is worn */
+        body.artem .switch { position: relative; overflow: visible; }
+        body.artem .switch::before {
+            content: ''; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none; opacity: 0;
+            background: repeating-conic-gradient(from 0deg, rgba(227,168,90,0.55) 0 4deg, transparent 4deg 14deg, rgba(227,168,90,0.25) 14deg 16deg, transparent 16deg 30deg);
+            -webkit-mask: radial-gradient(circle, transparent 0 60%, #000 62% 70%, transparent 72%);
+                    mask: radial-gradient(circle, transparent 0 60%, #000 62% 70%, transparent 72%);
+            transition: opacity 0.4s;
+        }
+        body.artem .toggle-field.on .switch::before { opacity: 1; animation: arSigil 22s linear infinite; }
+        body.artem .toggle-field:not(.on):hover .switch::before { opacity: 0.35; }
+
+        /* putting a ring on: the row warms from the ring outward */
+        body.artem .toggle-field.ar-attune { animation: arAttuneRow 0.8s ease-out; }
+        @keyframes arAttuneRow {
+            0%   { box-shadow: inset 0 0 0 1px rgba(255,210,140,0.9), inset -120px 0 60px -40px rgba(255,170,80,0.35); }
+            100% { box-shadow: inset 0 0 0 1px transparent, inset 0 0 0 0 transparent; }
+        }
+        body.artem .toggle-field.ar-attune .switch::after { animation: arRingOn 0.6s cubic-bezier(0.34,1.6,0.5,1); }
+        @keyframes arRingOn { 0% { transform: scale(0.4) rotate(-120deg); filter: brightness(2.2) drop-shadow(0 0 12px #ffd98a); } 100% { transform: none; } }
+        body.artem .toggle-field.ar-douse { animation: arDouse 0.7s ease-out; }
+        @keyframes arDouse { 0% { filter: brightness(0.7) saturate(0.4); } 100% { filter: none; } }
+
+        .ar-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 4; }
+        .ar-burst i { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; }
+        body.artem .ar-burst.sparks i {
+            background: #ffd27a; box-shadow: 0 0 6px 1px rgba(255,170,70,0.9);
+            animation: arSpark 0.75s ease-out both;
+        }
+        body.artem .ar-burst.sparks i:nth-child(1) { --a: -5deg; --d: 26px; animation-delay: 0.00s; }
+        body.artem .ar-burst.sparks i:nth-child(2) { --a: 43deg; --d: 31px; animation-delay: 0.03s; }
+        body.artem .ar-burst.sparks i:nth-child(3) { --a: 67deg; --d: 36px; animation-delay: 0.06s; }
+        body.artem .ar-burst.sparks i:nth-child(4) { --a: 115deg; --d: 29px; animation-delay: 0.00s; }
+        body.artem .ar-burst.sparks i:nth-child(5) { --a: 139deg; --d: 34px; animation-delay: 0.03s; }
+        body.artem .ar-burst.sparks i:nth-child(6) { --a: 187deg; --d: 27px; animation-delay: 0.06s; }
+        body.artem .ar-burst.sparks i:nth-child(7) { --a: 211deg; --d: 32px; animation-delay: 0.00s; }
+        body.artem .ar-burst.sparks i:nth-child(8) { --a: 259deg; --d: 37px; animation-delay: 0.03s; }
+        body.artem .ar-burst.sparks i:nth-child(9) { --a: 283deg; --d: 30px; animation-delay: 0.06s; }
+        body.artem .ar-burst.sparks i:nth-child(10) { --a: 331deg; --d: 35px; animation-delay: 0.00s; }
+        @keyframes arSpark {
+            0%   { transform: rotate(var(--a)) translateY(-12px) scale(1.2); opacity: 1; }
+            100% { transform: rotate(var(--a)) translateY(calc(-1 * var(--d) - 12px)) scale(0.2); opacity: 0; }
+        }
+        body.artem .ar-burst.smoke i {
+            left: -8px; top: -14px; width: 16px; height: 16px;
+            background: radial-gradient(circle, rgba(170,165,160,0.45), transparent 70%);
+            animation: arSmoke 1.2s ease-out both;
+        }
+        body.artem .ar-burst.smoke i:nth-child(2) { left: -14px; animation-delay: 0.12s; }
+        body.artem .ar-burst.smoke i:nth-child(3) { left: -2px; animation-delay: 0.24s; }
+        @keyframes arSmoke { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-30px) scale(1.8); opacity: 0; } }
+
+        /* a run is a fight: the game under test is named over its bar */
+        body.artem #arBoss {
+            display: block; height: 0; overflow: visible; opacity: 0; transition: opacity 0.8s, transform 0.8s; transform: translateY(4px);
+            pointer-events: none;
+        }
+        body.artem #arBoss.on { height: auto; margin-bottom: 8px; opacity: 1; transform: none; }
+        body.artem #arBoss .ab-name {
+            display: block; font-family: var(--font); font-size: 17px; letter-spacing: 1.5px; color: #efe2c4;
+            text-shadow: 0 1px 3px #000, 0 0 12px rgba(0,0,0,0.8);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        /* the leading edge of the bar glows while the fight goes on */
+        body.artem #progressBar { position: relative; transition: width 0.25s ease-out; }
+        body.artem .progress-wrap #progressBar::before {
+            content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 22px; pointer-events: none;
+            background: linear-gradient(90deg, transparent, rgba(255,210,150,0.6));
+            opacity: 0;
+        }
+        body.artem #arBoss.on + .progress-wrap #progressBar::before { opacity: 1; animation: arLight 1.4s ease-in-out infinite; }
+
+        /* Start: a wall of white fog drifts across it when you come close */
+        body.artem #startBtn { overflow: visible; }
+        body.artem #startBtn .advance {
+            display: block; position: absolute; inset: 1px; pointer-events: none; opacity: 0; transition: opacity 0.5s;
+            background:
+                radial-gradient(ellipse 30% 70% at 20% 50%, rgba(235,238,245,0.32), transparent 70%),
+                radial-gradient(ellipse 26% 80% at 55% 40%, rgba(235,238,245,0.26), transparent 70%),
+                radial-gradient(ellipse 30% 70% at 85% 60%, rgba(235,238,245,0.30), transparent 70%);
+            background-size: 200% 100%;
+            animation: arFogGate 5s linear infinite;
+        }
+        body.artem #startBtn:hover:not(:disabled) .advance { opacity: 1; }
+        @keyframes arFogGate { from { background-position: 0% 0; } to { background-position: -200% 0; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            body.artem .lang-grid label, body.artem .lang-grid label::before, body.artem .lang-grid label::after,
+            body.artem .lang-grid::after, body.artem .switch::before, body.artem .toggle-field, .ar-burst i,
+            body.artem #startBtn .advance, body.artem #progressBar::before { animation: none !important; }
+        }
     </style>
 </head>
 <body class="dark">
@@ -4169,6 +5049,119 @@
     <div class="ky-vignette"></div>
 </div>
 
+<!-- Artem only: the tool sits inside a ruined world - fog, a distant
+     skyline, broken arches, a campfire and embers rising from it. Original
+     dark-fantasy dressing; no game's logo, names or phrasing. -->
+<div id="artemLayer" aria-hidden="true">
+    <div class="ar-sky"></div>
+    <div class="ar-moon"><i></i></div>
+    <div class="ar-crow c1"><svg viewBox="0 0 30 14" width="26" height="12"><path d="M0 6 Q8 -1 15 6 Q22 -1 30 6 Q22 3 15 10 Q8 3 0 6Z" fill="#050506"/></svg></div>
+    <div class="ar-crow c2"><svg viewBox="0 0 30 14" width="20" height="9"><path d="M0 6 Q8 -1 15 6 Q22 -1 30 6 Q22 3 15 10 Q8 3 0 6Z" fill="#070709"/></svg></div>
+    <div class="ar-crow c3"><svg viewBox="0 0 30 14" width="16" height="7"><path d="M0 6 Q8 -1 15 6 Q22 -1 30 6 Q22 3 15 10 Q8 3 0 6Z" fill="#0a0a0c"/></svg></div>
+    <svg class="ar-spires" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice">
+        <path d="M0 260 V200 H0 V183 L16 120 L33 183 V229 H53 V204 L82 158 L111 204 V212 H122 V196 L150 143 L178 196 V228 H179 V160 L187 152 L194 166 L201 156 L207 160 V213 H209 V175 L227 167 L242 181 L257 171 L269 175 V210 H276 V140 L284 132 L291 146 L298 136 L303 140 V223 H304 V190 L320 133 L336 190 V226 H349 V151 L367 143 L382 157 L397 147 L409 151 V225 H426 V166 L456 89 L486 166 V219 H492 V206 L526 162 L561 206 V229 H579 V122 L596 114 L609 128 L623 118 L634 122 V220 H647 V144 L663 136 L676 150 L689 140 L700 144 V223 H709 V200 V228 H784 V127 L801 119 L815 133 L830 123 L841 127 V216 H851 V202 L865 155 L879 202 V217 H895 V200 L918 151 L940 200 V217 H955 V206 L988 161 L1021 206 V212 H1038 V214 V219 H1104 V132 L1122 124 L1138 138 L1153 128 L1165 132 V228 H1167 V202 V228 H1242 V189 L1276 131 L1310 189 V212 H1330 V215 V218 H1404 V224 V219 H1464 V176 L1480 107 L1495 176 V224 H1496 V201 V218 H1535 V180 L1552 172 L1565 186 L1579 176 L1590 180 V216 H1595 V173 L1607 165 L1618 179 L1628 169 L1636 173 V213 H1600 V260 Z" fill="#121217"/>
+    </svg>
+    <div class="ar-cage">
+        <svg viewBox="0 0 90 262" width="90" height="262">
+            <ellipse cx="45" cy="4" rx="2" ry="5.5" fill="none" stroke="#2a2826" stroke-width="1.6"/><ellipse cx="45" cy="13" rx="3" ry="5.5" fill="none" stroke="#2a2826" stroke-width="2"/><ellipse cx="45" cy="22" rx="2" ry="5.5" fill="none" stroke="#2a2826" stroke-width="1.6"/><ellipse cx="45" cy="31" rx="3" ry="5.5" fill="none" stroke="#2a2826" stroke-width="2"/><ellipse cx="45" cy="40" rx="2" ry="5.5" fill="none" stroke="#2a2826" stroke-width="1.6"/><ellipse cx="45" cy="49" rx="3" ry="5.5" fill="none" stroke="#2a2826" stroke-width="2"/><ellipse cx="45" cy="58" rx="2" ry="5.5" fill="none" stroke="#2a2826" stroke-width="1.6"/><ellipse cx="45" cy="67" rx="3" ry="5.5" fill="none" stroke="#2a2826" stroke-width="2"/><ellipse cx="45" cy="76" rx="2" ry="5.5" fill="none" stroke="#2a2826" stroke-width="1.6"/><ellipse cx="45" cy="85" rx="3" ry="5.5" fill="none" stroke="#2a2826" stroke-width="2"/><ellipse cx="45" cy="94" rx="2" ry="5.5" fill="none" stroke="#2a2826" stroke-width="1.6"/><ellipse cx="45" cy="103" rx="3" ry="5.5" fill="none" stroke="#2a2826" stroke-width="2"/><ellipse cx="45" cy="112" rx="2" ry="5.5" fill="none" stroke="#2a2826" stroke-width="1.6"/><ellipse cx="45" cy="121" rx="3" ry="5.5" fill="none" stroke="#2a2826" stroke-width="2"/><ellipse cx="45" cy="130" rx="2" ry="5.5" fill="none" stroke="#2a2826" stroke-width="1.6"/><ellipse cx="45" cy="139" rx="3" ry="5.5" fill="none" stroke="#2a2826" stroke-width="2"/><ellipse cx="45" cy="148" rx="2" ry="5.5" fill="none" stroke="#2a2826" stroke-width="1.6"/>
+            <path d="M20 168 Q45 140 70 168" fill="none" stroke="#2a2826" stroke-width="3"/>
+            <path d="M21 166 Q15.0 200 21 246" stroke="#232120" stroke-width="2.2" fill="none"/><path d="M29 166 Q25.0 200 29 246" stroke="#232120" stroke-width="2.2" fill="none"/><path d="M37 166 Q35.0 200 37 246" stroke="#232120" stroke-width="2.2" fill="none"/><path d="M45 166 Q45.0 200 45 246" stroke="#232120" stroke-width="2.2" fill="none"/><path d="M53 166 Q55.0 200 53 246" stroke="#232120" stroke-width="2.2" fill="none"/><path d="M61 166 Q65.0 200 61 246" stroke="#232120" stroke-width="2.2" fill="none"/><path d="M69 166 Q75.0 200 69 246" stroke="#232120" stroke-width="2.2" fill="none"/>
+            <path d="M18 170 H72 M16 246 H74" stroke="#2c2a28" stroke-width="3.2"/>
+            <path d="M16 208 H74" stroke="#262422" stroke-width="2"/>
+            <path d="M24 250 L45 260 L66 250" fill="none" stroke="#2a2826" stroke-width="2"/>
+            <path d="M18 170 H72" stroke="rgba(227,138,60,0.10)" stroke-width="1"/>
+        </svg>
+        <svg class="ar-perch" viewBox="0 0 30 26" width="30" height="26"><path d="M4 24 L10 20 C8 14 10 8 16 6 L18 2 L22 4 L28 6 L22 8 C24 12 22 18 18 20 L20 24 M14 20 L13 24" fill="#060607" stroke="#060607" stroke-width="1.2" stroke-linejoin="round"/><circle cx="20" cy="5.5" r="0.9" fill="#d98a3a"/></svg>
+    </div>
+    <div class="ar-fog f1"></div>
+    <div class="ar-firelight"></div>
+    <div class="ar-ruins left">
+        <svg viewBox="0 0 260 520" width="260" height="520">
+            <path d="M20 520 V140 Q20 40 113 20 Q150 30 168 70 L160 92 L178 104 L170 130 L206 210 V520 H170 V230 Q150 120 113 100 Q56 112 56 160 V520 Z"
+                  fill="#0f0f12" stroke="rgba(227,138,60,0.16)" stroke-width="1.5"/>
+            <g stroke="rgba(255,255,255,0.035)" stroke-width="1"><path d="M20 260h36M20 330h36M20 400h36M20 470h36M170 300h36M170 380h36M170 450h36"/></g>
+            <rect x="64" y="492" width="58" height="28" fill="#0f0f12" stroke="rgba(227,138,60,0.12)"/>
+            <rect x="118" y="500" width="40" height="20" fill="#0f0f12" stroke="rgba(227,138,60,0.12)" transform="rotate(-9 138 510)"/>
+        </svg>
+    </div>
+    <div class="ar-ruins right">
+        <svg viewBox="0 0 230 520" width="230" height="520">
+            <path d="M120 250 V170 Q140 120 160 170 V250 Z" fill="rgba(170,180,200,0.07)"/>
+            <path d="M40 520 V90 L70 60 L100 72 L130 40 L160 82 L190 70 V520 Z M120 250 H160 V170 Q140 120 120 170 Z"
+                  fill="#0f0f12" fill-rule="evenodd" stroke="rgba(170,180,200,0.10)" stroke-width="1.4"/>
+            <g stroke="rgba(255,255,255,0.03)" stroke-width="1"><path d="M40 320h150M40 390h150M40 460h150"/></g>
+            <path d="M42 150 H6" stroke="#2a2724" stroke-width="3"/><circle cx="6" cy="150" r="3" fill="#2a2724"/>
+            <g class="ar-flag">
+                <path d="M10 151 H38 V262 L33 250 L29 268 L24 246 L19 272 L15 252 L10 260 Z" fill="#2a0f0d"/>
+                <path d="M10 151 H38 V262 L33 250 L29 268 L24 246 L19 272 L15 252 L10 260 Z" fill="none" stroke="rgba(227,138,60,0.18)" stroke-width="0.8"/>
+                <path d="M24 176 l7 9 -7 15 -7 -15 z" fill="none" stroke="rgba(201,178,124,0.35)" stroke-width="1"/>
+                <path d="M14 160 H34" stroke="rgba(201,178,124,0.25)" stroke-width="1"/>
+            </g>
+        </svg>
+    </div>
+    <div class="ar-fire">
+        <svg viewBox="0 0 160 130" width="160" height="130">
+            <ellipse cx="80" cy="116" rx="62" ry="10" fill="rgba(227,138,60,0.22)"/>
+            <g class="ar-flame">
+                <path class="fl a" d="M80 20 C92 46 110 56 106 84 C103 104 57 104 54 84 C51 64 70 54 80 20 Z" fill="#c4561d"/>
+                <path class="fl b" d="M80 40 C88 58 100 64 97 86 C95 100 65 100 63 86 C61 70 74 62 80 40 Z" fill="#ef8a2f"/>
+                <path class="fl c" d="M80 60 C85 72 92 76 90 90 C89 98 71 98 70 90 C69 80 77 74 80 60 Z" fill="#ffd27a"/>
+            </g>
+            <rect x="36" y="96" width="88" height="11" rx="5.5" fill="#3a2a1c" transform="rotate(-12 80 101)"/>
+            <rect x="36" y="96" width="88" height="11" rx="5.5" fill="#2e2117" transform="rotate(12 80 101)"/>
+            <g fill="#26252a" stroke="#3a3836" stroke-width="1">
+                <ellipse cx="30" cy="112" rx="11" ry="7"/><ellipse cx="54" cy="118" rx="12" ry="7"/>
+                <ellipse cx="80" cy="120" rx="12" ry="7"/><ellipse cx="106" cy="118" rx="12" ry="7"/>
+                <ellipse cx="130" cy="112" rx="11" ry="7"/>
+            </g>
+        </svg>
+    </div>
+    <div class="ar-rest">
+        <svg viewBox="0 0 70 92" width="70" height="92">
+            <path d="M10 92 C8 70 14 48 24 36 C22 26 26 12 36 8 C46 6 52 14 50 24 C49 30 46 33 44 36 C52 44 58 52 62 58 C66 62 66 70 60 72 C64 78 68 86 68 92 Z" fill="#070708"/>
+            <path class="rim" d="M50 24 C49 30 46 33 44 36 C52 44 58 52 62 58 C66 62 66 70 60 72 C64 78 68 86 68 92" fill="none" stroke="#e38a3c" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M44 30 l5 -2" stroke="#e38a3c" stroke-opacity="0.5" stroke-width="1"/>
+            <path d="M22 92 L40 40" stroke="#1d1b1a" stroke-width="2.4"/>
+        </svg>
+    </div>
+    <div class="ar-candles">
+        <svg viewBox="0 0 130 80" width="130" height="80">
+            <ellipse cx="65" cy="76" rx="60" ry="5" fill="rgba(240,170,90,0.12)"/>
+            <g fill="#d8cdb4">
+                <rect x="14" y="44" width="9" height="34" rx="1.5"/><rect x="30" y="30" width="11" height="48" rx="1.5"/>
+                <rect x="48" y="52" width="8" height="26" rx="1.5"/><rect x="64" y="38" width="10" height="40" rx="1.5"/>
+                <rect x="82" y="58" width="8" height="20" rx="1.5"/><rect x="98" y="48" width="10" height="30" rx="1.5"/>
+            </g>
+            <g fill="#bfb399"><path d="M30 34 q2 8 0 12 q3 -2 4 -12z M64 42 q-1 6 1 10 q2 -4 1 -10z M14 48 q2 5 0 8z"/></g>
+            <g fill="#0b0b0d" opacity="0.35"><rect x="14" y="44" width="3" height="34"/><rect x="30" y="30" width="3" height="48"/><rect x="64" y="38" width="3" height="40"/><rect x="98" y="48" width="3" height="30"/></g>
+            <g class="cf"><path d="M18.5 32 q4 6 0 11 q-4 -5 0 -11z"/><path d="M35.5 17 q4.5 7 0 12 q-4.5 -5 0 -12z"/><path d="M52 41 q3.5 5 0 10 q-3.5 -5 0 -10z"/><path d="M69 25 q4.5 7 0 12 q-4.5 -5 0 -12z"/><path d="M86 47 q3.5 5 0 10 q-3.5 -5 0 -10z"/><path d="M103 35 q4.5 7 0 12 q-4.5 -5 0 -12z"/></g>
+        </svg>
+    </div>
+    <div class="ar-phantom">
+        <svg viewBox="0 0 40 96" width="40" height="96">
+            <path d="M20 4 C27 4 29 10 28 16 L27 21 C34 24 37 30 37 40 L35 58 L31 60 L30 94 L23 94 L21 66 L19 66 L17 94 L10 94 L9 60 L5 58 L3 40 C3 30 6 24 13 21 L12 16 C11 10 13 4 20 4 Z" fill="rgba(205,220,255,0.30)" stroke="rgba(235,242,255,0.8)" stroke-width="1"/>
+            <path d="M13 14 H27" stroke="rgba(230,240,255,0.6)" stroke-width="1.2"/>
+            <path d="M34 42 L39 92" stroke="rgba(220,232,255,0.45)" stroke-width="1.6"/>
+        </svg>
+    </div>
+    <div class="ar-embers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ar-fog f2"></div>
+    <div class="ar-ash"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ar-msg m1">16:9 first, then the rest</div>
+    <div class="ar-msg m2">long German words lurk here</div>
+    <div class="ar-msg m3">ZH-HANT ahead &mdash; take it slow</div>
+    <div class="ar-msg m4">the paytable hides past page three</div>
+    <div class="ar-vignette"></div>
+</div>
+
+<!-- Artem's HUD: these sit OVER the page, so they live outside the layer -->
+<div id="arHud" title="Screenshots captured this run">
+    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 1 L17 8 L10 19 L3 8 Z" fill="#e3a85a" stroke="#8a5a22" stroke-width="1"/><path d="M10 1 L10 19 M3 8 H17" stroke="rgba(255,240,200,0.5)" stroke-width="0.8"/></svg>
+    <span id="arShards">0</span>
+</div>
+<div id="arToast"><small>Obtained</small><b>Screenshot ×1</b></div>
+<div id="arBanner"><span>Capture Complete</span></div>
+
 <div class="container">
 
     <div class="theme-switch">
@@ -4178,6 +5171,7 @@
         <button onclick="setTheme('casino')" id="th-casino">🎰 Casino</button>
         <button onclick="setTheme('photo')" id="th-photo">📷 Sasha</button>
         <button onclick="setTheme('yulia')" id="th-yulia">🧶 Yuliia</button>
+        <button onclick="setTheme('artem')" id="th-artem">🔥 Artem</button>
     </div>
 
     <!-- Darkroom only: the top plate of the camera. The frame counter is live -
@@ -4493,6 +5487,7 @@
     </div>
 
     <div class="progress-section">
+        <div id="arBoss" aria-hidden="true"><span class="ab-name"></span></div>
         <div class="progress-wrap">
             <div class="progress-track-glow"></div>
             <div class="chip-tray" id="chipTray" aria-hidden="true"></div>
@@ -4909,6 +5904,7 @@
         if (btn) btn.classList.add('shuffling');
         if (photoMotion()) scanSweep();
         if (yuliaMotion()) countRow();
+        if (artemMotion()) flash(document.getElementById('langGrid'), 'ar-examine', 1300);
         try {
             await loadLangsForGame(currentGameForLangs, true);
         } finally {
@@ -5023,13 +6019,14 @@
 
     // Every theme that exists, in chip order. Adding a theme means adding it
     // here and giving it a chip with a matching id - nothing else iterates it.
-    const THEMES = ['light','dark','cyber','casino','photo','yulia'];
+    const THEMES = ['light','dark','cyber','casino','photo','yulia','artem'];
 
     const START_LABEL = {
         cyber:  '▶ Initiate Capture',
         casino: '🎰 Pull the Lever',
         photo:  '🔴 Release Shutter',
         yulia:  'Start Knitting',
+        artem:  'Light the Fire',
         _:      '📸 Start Screenshots'
     };
 
@@ -5047,13 +6044,21 @@
 
     const YARN_SVG = `<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><clipPath id='kyBall1516'><circle cx='15' cy='16' r='10.5'/></clipPath><radialGradient id='kyBallG1516' cx='0.34' cy='0.28' r='0.82'><stop offset='0' stop-color='#e89a79'/><stop offset='0.6' stop-color='#cf7050'/><stop offset='1' stop-color='#8c4027'/></radialGradient></defs><circle cx='15' cy='16' r='10.5' fill='url(#kyBallG1516)'/><g clip-path='url(#kyBall1516)' stroke='#8c4027' stroke-width='0.6' fill='none' opacity='0.7' stroke-linecap='round'><g transform='rotate(12 15 16)'><path d="M-2.3 7.6 q 17.3 -3.1 34.6 0 M-2.3 10.2 q 17.3 -3.1 34.6 0 M-2.3 12.8 q 17.3 -3.1 34.6 0 M-2.3 15.5 q 17.3 -3.1 34.6 0"/></g><g transform='rotate(70 15 16)'><path d="M-2.3 12.0 q 17.3 -3.1 34.6 0 M-2.3 14.6 q 17.3 -3.1 34.6 0 M-2.3 17.3 q 17.3 -3.1 34.6 0 M-2.3 19.9 q 17.3 -3.1 34.6 0"/></g><g transform='rotate(128 15 16)'><path d="M-2.3 9.7 q 17.3 -3.1 34.6 0 M-2.3 12.3 q 17.3 -3.1 34.6 0 M-2.3 14.9 q 17.3 -3.1 34.6 0 M-2.3 17.6 q 17.3 -3.1 34.6 0"/></g></g><circle cx='15' cy='16' r='9.9' fill='none' stroke='#8c4027' stroke-width='1.02' opacity='0.85'/><path d="M24.6 12.4c3 1.4 3.6 4.6 1 6.2-2.2 1.3-2 3.4.6 4.6" stroke="#e3926b" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
 
-    const BADGE_GLYPH = { photo: CAMERA_SVG, yulia: YARN_SVG, _: '🎰' };
+    // Artem's badge: a plain campfire flame, drawn - not any game's emblem
+    const FLAME_SVG = `<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+        <path d="M16 3c2 5 7 7 7 14a7 7 0 0 1-14 0c0-4 2-6 3-9 1 3 2 4 4 4-1-3-1-6 0-9z" fill="#e08a3c"/>
+        <path d="M16 12c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-5 .5 1.5 1 2 2 2-.5-2-.5-3 0-5z" fill="#f6c873"/>
+        <path d="M8 28h16" stroke="#6b5a3e" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+
+    const BADGE_GLYPH = { photo: CAMERA_SVG, yulia: YARN_SVG, artem: FLAME_SVG, _: '🎰' };
 
     // Select All / Clear All / Refresh, said in the theme's own language
     const LANG_BTN_WORDS = {
         casino: { all: 'All in',    none: 'Rake',   ref: 'Shuffle',  ic: '🂠' },
         photo:  { all: 'Load Roll', none: 'Rewind', ref: 'Re-scan',  ic: '🎞️' },
         yulia:  { all: 'Cast On All', none: 'Unravel', ref: 'Re-count', ic: '↻' },
+        artem:  { all: 'Equip All', none: 'Unequip All', ref: 'Examine', ic: '⟳' },
         _:      { all: 'Select All', none: 'Clear All', ref: 'Refresh', ic: '↻' }
     };
 
@@ -5075,6 +6080,13 @@
             openGalBtn:    'Show Basket',
             closeGalBtn:   'Pack Away',
             cancelBtn:     'Drop the Needles'
+        },
+        artem: {
+            zipBtn:        'Take the Loot',
+            clearShotsBtn: 'Discard All',
+            openGalBtn:    'Open Inventory',
+            closeGalBtn:   'Close Inventory',
+            cancelBtn:     'Retreat'
         },
         _: {
             zipBtn:        '📦 Download ZIP',
@@ -5832,7 +6844,7 @@
         document.querySelectorAll('#workersDD .ky-cord i').forEach(bead => {
             const v = Number(bead.dataset.val);
             bead.classList.remove('threading');
-            if (yuliaMotion() && v > before && v <= n) {
+            if ((yuliaMotion() || artemMotion()) && v > before && v <= n) {
                 void bead.offsetWidth;
                 bead.classList.add('threading');
                 setTimeout(() => bead.classList.remove('threading'), 520);
@@ -5875,6 +6887,10 @@
             setTimeout(() => field.classList.remove('yk-knit', 'yk-rip'), on ? 600 : 500);
         }
 
+        // Artem: a ring is put on (it flares and throws sparks) or taken off (it
+        // goes cold with a breath of smoke)
+        if (artemMotion()) artemAttune(field, on);
+
         // Darkroom: flipping a switch lets light in for an instant - warm going
         // on, a dark curtain coming back off.
         if (photoMotion()) {
@@ -5893,10 +6909,17 @@
     }
 
     function syncLangLabels() {
+        const gained = [], lost = [];
         document.querySelectorAll('#langGrid label').forEach(lab => {
             const cb = lab.querySelector('input.lang');
+            const was = lab.classList.contains('checked');
             lab.classList.toggle('checked', cb.checked);
+            // a freshly rendered grid is not a change the player made
+            if (lab.dataset.arSeen && was !== cb.checked) (cb.checked ? gained : lost).push(lab);
+            lab.dataset.arSeen = '1';
         });
+        if (artemMotion()) artemEquip(gained, lost);
+        artemLoreIdle();
     }
 
     async function downloadZip() {
@@ -7122,6 +8145,170 @@
         return document.body.classList.contains('photo') && !reducedMotion();
     }
 
+    function artemMotion() {
+        return document.body.classList.contains('artem') && !reducedMotion();
+    }
+
+    // Every capture is counted as a shard in the corner, and a gain shows an
+    // "obtained" toast - throttled, so a fast run does not stack a dozen.
+    let artemShardsShown = 0, artemToastAt = 0;
+    function syncShards(percent, total) {
+        const el = document.getElementById('arShards');
+        if (!el) return;
+        const n = total > 0 ? Math.round((percent / 100) * total) : 0;
+        if (n <= artemShardsShown) { artemShardsShown = n; el.textContent = n; return; }
+        const gained = n - artemShardsShown;
+        artemShardsShown = n;
+        el.textContent = n;
+        if (!artemMotion()) return;
+        flash(document.getElementById('arHud'), 'gain', 600);
+        const now = Date.now();
+        if (now - artemToastAt < 1400) return;
+        artemToastAt = now;
+        const t = document.getElementById('arToast');
+        if (!t) return;
+        t.querySelector('b').textContent = `Screenshot ×${gained}`;
+        flash(t, 'show', 2300);
+    }
+
+    // the end of a run gets a banner across the whole screen
+    function artemBanner(ok) {
+        const b = document.getElementById('arBanner');
+        if (!b) return;
+        b.querySelector('span').textContent = ok ? 'Capture Complete' : 'Capture Failed';
+        b.classList.toggle('fail', !ok);
+        flash(b, 'show', 4300);
+    }
+
+    // Start: the screen comes up out of the dark as the fire catches
+    function artemIgnite() {
+        if (document.querySelector('.ar-ignite')) return;
+        const o = document.createElement('div');
+        o.className = 'ar-ignite';
+        document.body.appendChild(o);
+        setTimeout(() => o.remove(), 1700);
+        flash(document.querySelector('#artemLayer .ar-fire'), 'roar', 1800);
+    }
+
+
+    // ---- Artem: languages are items. Hovering one reads its description,
+    // as an inventory does; putting one on or taking it off is animated. ----
+    const AR_LORE = {
+        bg: ['Bulgarian', 'A Cyrillic tongue of the eastern mountains. Its letters resemble a neighbour’s, yet are written their own way — make sure the font knows it.'],
+        de: ['German', 'An old tongue of joined words. Its labels grow long, and many a button has been undone by them.'],
+        el: ['Greek', 'The oldest script on this list. Written in capitals, its accents must fall away — where they remain, the text is wrong.'],
+        en: ['English', 'The common tongue, from which all the others are translated. Every road begins here.'],
+        'en-soc': ['English (Social)', 'The common tongue, as spoken where no real coin is wagered. Any word of money found here is a mistake.'],
+        es: ['Spanish', 'A warm and generous tongue. Its sentences outgrow the room English left for them.'],
+        fi: ['Finnish', 'A northern tongue of long, joined words. Few buttons are wide enough to hold them.'],
+        fr: ['French', 'A graceful tongue that spends its letters freely. Mind the space before its ! and ?.'],
+        hr: ['Croatian', 'A tongue of the southern coast. Its č, ć, š and ž must survive every font.'],
+        hu: ['Hungarian', 'A tongue unlike its neighbours. Long words, and accents doubled: ő, ű.'],
+        id: ['Indonesian', 'Tongue of a thousand islands. Plain of letter, yet longer than it first appears.'],
+        it: ['Italian', 'A singing tongue. Its apostrophes are small and easily lost.'],
+        ja: ['Japanese', 'Three scripts woven into one. Lines may break where no space gives warning.'],
+        ko: ['Korean', 'Syllables built as blocks. A font that lacks them leaves only empty boxes behind.'],
+        nl: ['Dutch', 'A tongue of the low lands, fond of long joined words — nearly as fond as German.'],
+        no: ['Norwegian', 'A northern tongue of æ, ø and å. Small letters, easily dropped by a careless font.'],
+        pt: ['Portuguese', 'A seafarer’s tongue, long-winded and rich in tildes.'],
+        'pt-br': ['Portuguese (Brazil)', 'The same tongue, grown in another land. Do not let the two be mistaken for each other.'],
+        ro: ['Romanian', 'A Latin tongue of the east. Its ș and ț carry a comma below, not a cedilla — see which the font gives.'],
+        ru: ['Russian', 'A vast Cyrillic tongue. Its words run long, and its thousands are parted by spaces.'],
+        sv: ['Swedish', 'A calm northern tongue of å, ä and ö — and still longer than English.'],
+        th: ['Thai', 'No spaces between its words, and marks above and below them. A tight line height betrays itself here.'],
+        tr: ['Turkish', 'A tongue with two i’s, dotted and dotless. Raise them to capitals carelessly and the meaning changes.'],
+        uk: ['Ukrainian', 'A Cyrillic tongue with ї, є and ґ of its own. Let no borrowed letter stand in for them.'],
+        vi: ['Vietnamese', 'Latin letters crowned with stacked marks. A font that cannot hold them breaks the word apart.'],
+        zh: ['Chinese (Simplified)', 'A tongue of thousands of characters. Short to read, heavy to render.'],
+        'zh-hant': ['Chinese (Traditional)', 'The older form of the script, dense in stroke. Take it slow.'],
+    };
+    function artemLoreFor(code) {
+        return AR_LORE[code] || [code.toUpperCase(), 'A tongue no one has written about yet. Read it closely.'];
+    }
+    function artemLoreEl() {
+        let el = document.getElementById('arLore');
+        if (el) return el;
+        const grid = document.getElementById('langGrid');
+        if (!grid) return null;
+        grid.insertAdjacentHTML('afterend',
+            '<div id="arLore" aria-live="polite"><div class="al-head"><b class="al-name"></b><span class="al-state"></span></div><p class="al-text"></p></div>');
+        el = document.getElementById('arLore');
+        grid.addEventListener('mouseover', e => {
+            const lab = e.target.closest('label');
+            if (!lab || !grid.contains(lab)) return;
+            const cb = lab.querySelector('input.lang');
+            if (!cb) return;
+            el._lab = lab;
+            const [name, text] = artemLoreFor(cb.value);
+            el.querySelector('.al-name').textContent = name;
+            el.querySelector('.al-text').textContent = text;
+            const st = el.querySelector('.al-state');
+            st.textContent = cb.checked ? 'Equipped' : 'Not equipped';
+            st.classList.toggle('on', cb.checked);
+            el.classList.add('reading');
+        });
+        grid.addEventListener('mouseleave', () => { el.classList.remove('reading'); artemLoreIdle(); });
+        return el;
+    }
+    function artemLoreIdle() {
+        const el = artemLoreEl();
+        if (!el) return;
+        if (el.classList.contains('reading')) {
+            // still reading the same item - only its worn state can have changed
+            const cb = el._lab && el._lab.querySelector('input.lang');
+            const st = el.querySelector('.al-state');
+            if (cb) { st.textContent = cb.checked ? 'Equipped' : 'Not equipped'; st.classList.toggle('on', cb.checked); }
+            return;
+        }
+        const n = document.querySelectorAll('input.lang:checked').length;
+        el.querySelector('.al-name').textContent = 'Tongues';
+        el.querySelector('.al-text').textContent = 'Hover a tongue to read its description.';
+        const st = el.querySelector('.al-state');
+        st.textContent = `${n} equipped`;
+        st.classList.toggle('on', n > 0);
+    }
+
+    function artemEquip(gained, lost) {
+        const many = gained.length + lost.length > 3;
+        gained.forEach((lab, i) => {
+            if (many) setTimeout(() => flash(lab, 'ar-equip', 700), i * 28);
+            else flash(lab, 'ar-equip', 700);
+        });
+        lost.forEach((lab, i) => {
+            if (many) setTimeout(() => flash(lab, 'ar-unequip', 650), i * 22);
+            else flash(lab, 'ar-unequip', 650);
+        });
+    }
+
+    function artemAttune(field, on) {
+        const sw = field.querySelector('.switch');
+        if (!sw) return;
+        sw.querySelectorAll('.ar-burst').forEach(b => b.remove());
+        const b = document.createElement('span');
+        b.className = 'ar-burst ' + (on ? 'sparks' : 'smoke');
+        b.innerHTML = '<i></i>'.repeat(on ? 10 : 3);
+        sw.appendChild(b);
+        setTimeout(() => b.remove(), on ? 900 : 1300);
+        flash(field, on ? 'ar-attune' : 'ar-douse', on ? 800 : 700);
+    }
+
+    // while a run goes, the game being tested is named over the bar like a boss
+    function artemBoss(on) {
+        const el = document.getElementById('arBoss');
+        if (!el) return;
+        if (on && !el.classList.contains('on')) {
+            const gv = document.getElementById('gameVal');
+            let name = gv && !gv.classList.contains('placeholder') ? gv.textContent.trim() : '';
+            if (!name) {
+                const u = (document.getElementById('url') || {}).value || '';
+                const m = u.match(/game\/([^/?#]+)/i);
+                name = m ? decodeURIComponent(m[1]).replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '';
+            }
+            el.querySelector('.ab-name').textContent = name || 'The Untested Build';
+        }
+        el.classList.toggle('on', on);
+    }
+
     function yuliaMotion() {
         return document.body.classList.contains('yulia') && !reducedMotion();
     }
@@ -7322,12 +8509,14 @@
     async function start() {
         shutterFire();
         if (yuliaMotion()) flash(document.getElementById('startBtn'), 'knitting', 760);
+        if (artemMotion()) artemIgnite();
         if (!await ensureSession()) return;
 
         document.getElementById('progressBar').style.width = '0%';
         document.getElementById('progressLabel').innerText = 'Starting... 0%';
         syncChipTray(0);
         syncFrameCounter(0, 0);
+        syncShards(0, 0);
         closeGallery();
         const startBtn = document.getElementById('startBtn');
         const headless = document.getElementById('headless').checked;
@@ -8053,6 +9242,7 @@
             const bar = document.getElementById('progressBar');
             const label = document.getElementById('progressLabel');
             if (data.finished) {
+                artemBoss(false);
                 if (!jobRunning) return;
                 jobRunning = false;
                 startBtn.disabled = false;
@@ -8084,6 +9274,7 @@
 
                     // nothing broken and nothing suspicious — worth a celebration
                     if (!data.issues && !(data.failed || []).length) jackpot();
+                    if (artemMotion()) artemBanner(!(data.failed || []).length);
                 }
 
                 // an open gallery was showing the previous run — reload the tree and
@@ -8100,7 +9291,9 @@
                 label.innerText = `${percent}% · ${data.total} tasks`;
                 syncChipTray(percent);
                 syncFrameCounter(percent, data.total);
+                syncShards(percent, data.total);
             }
+            artemBoss(!!data.running);
             if (data.running) { jobRunning = true; startBtn.disabled = true; }
             else { startBtn.disabled = false; validateForm(); }
         } catch (e) { console.error(e); }
@@ -8123,6 +9316,7 @@
     })();
 
     updateLangCount();
+    artemLoreIdle();
     refreshSession();
     setInterval(refreshSession, 60000);
     renderRatioDims();
